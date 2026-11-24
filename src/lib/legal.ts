@@ -31,6 +31,10 @@ export const LEGAL = {
     anonymous: false,
     name: "Paul Paulin",
     email: "paulloodner@gmail.com",
+    /** Numéro de téléphone / WhatsApp published pour les notifications. */
+    phone: "+229 01 65 24 06 54",
+    /** Pays de résidence (domicile) — art. 1-1, I, LCEN. */
+    domicile: "Bénin",
   },
 
   /**
