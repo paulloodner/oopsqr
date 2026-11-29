@@ -437,7 +437,7 @@ export function Creator({
   };
 
   return (
-    <div className="creator-layout grid gap-6 lg:grid-cols-[1fr_440px] lg:items-start">
+    <div className="creator-layout grid grid-cols-1 gap-6 lg:grid-cols-[1fr_440px] lg:items-start">
       <div className="space-y-5">
         {/* 01 — contenu */}
         <section className="panel" id="contenu">
