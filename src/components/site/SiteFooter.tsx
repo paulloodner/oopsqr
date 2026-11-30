@@ -62,11 +62,8 @@ export function SiteFooter() {
             <li>
               <a href={`mailto:${LEGAL.contactEmail}`}>Contact</a>
             </li>
-            <li>
-              <Link href="/admin/login" className="text-cream/35">
-                Admin
-              </Link>
-            </li>
+            {/* L'administration n'est volontairement pas liée ici : son chemin
+                est secret (variable ADMIN_SECRET_PATH) et connu du seul éditeur. */}
           </ul>
         </div>
       </div>

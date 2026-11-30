@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-export function LoginForm() {
+export function LoginForm({ redirectTo }: { redirectTo: string }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -25,7 +25,7 @@ export function LoginForm() {
         setError("Mot de passe incorrect.");
         return;
       }
-      window.location.assign("/admin");
+      window.location.assign(redirectTo);
     } catch {
       setError("Connexion impossible.");
     } finally {

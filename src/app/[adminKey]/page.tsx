@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { isAdmin } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
@@ -16,8 +16,19 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function AdminPage() {
-  if (!(await isAdmin())) redirect("/admin/login");
+/**
+ * Tableau de bord, accessible UNIQUEMENT via le chemin secret défini par
+ * ADMIN_SECRET_PATH (ex. /o-KVsZ...). L'ancienne URL /admin n'existe plus :
+ * toute autre valeur du segment renvoie une 404.
+ */
+export default async function AdminPage({
+  params,
+}: {
+  params: Promise<{ adminKey: string }>;
+}) {
+  const { adminKey } = await params;
+  if (adminKey !== process.env.ADMIN_SECRET_PATH) notFound();
+  if (!(await isAdmin())) redirect(`/${adminKey}/login`);
 
   const stats = await db.getStats();
   const creations = (await db.listCreations()).slice(0, 12);

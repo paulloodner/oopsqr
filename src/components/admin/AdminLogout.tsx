@@ -5,7 +5,8 @@ export function AdminLogout() {
     try {
       await fetch("/api/admin/session", { method: "DELETE" });
     } finally {
-      window.location.assign("/admin/login");
+      // Retour à l'accueil : on ne publie jamais le chemin secret de l'admin.
+      window.location.assign("/");
     }
   }
 

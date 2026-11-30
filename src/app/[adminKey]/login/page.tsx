@@ -3,16 +3,27 @@ import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { isAdmin } from "@/lib/admin-auth";
 import { LoginForm } from "@/components/admin/LoginForm";
+import { notFound } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Connexion admin",
+  title: "Espace privé",
   robots: { index: false, follow: false },
 };
 
-export default async function AdminLoginPage() {
-  if (await isAdmin()) redirect("/admin");
+/**
+ * Connexion, accessible UNIQUEMENT via le chemin secret (ADMIN_SECRET_PATH).
+ * Toute autre valeur du segment renvoie une 404 : /admin/login n'existe plus.
+ */
+export default async function AdminLoginPage({
+  params,
+}: {
+  params: Promise<{ adminKey: string }>;
+}) {
+  const { adminKey } = await params;
+  if (adminKey !== process.env.ADMIN_SECRET_PATH) notFound();
+  if (await isAdmin()) redirect(`/${adminKey}`);
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-midnight px-4 py-12">
@@ -27,7 +38,7 @@ export default async function AdminLoginPage() {
               Accès privé. Gestion des surprises et des signalements.
             </p>
           </div>
-          <LoginForm />
+          <LoginForm redirectTo={`/${adminKey}`} />
         </div>
         <Link
           href="/"

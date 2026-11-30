@@ -54,7 +54,7 @@ depuis `src/lib/seed-surprises.ts`.
 | `/bibliotheque` | Bibliothèque administrable : recherche, filtres par catégorie, aperçu en modale |
 | `/creer` | Éditeur complet : bibliothèque / texte / image, recadrage, compression, styles, logo, icônes de texte, aperçu live, exports |
 | `/s/[id]` | Page de révélation (mobile first, aucune pub avant la surprise) |
-| `/admin`, `/admin/login` | Back‑office protégé : stats, créations, signalements, CRUD surprises, nettoyage |
+| Chemin secret d'administration (défini par `ADMIN_SECRET_PATH`, non publié) | Back‑office protégé : stats, créations, signalements, CRUD surprises, nettoyage. L'ancienne URL `/admin/login` n'existe plus (404) |
 | `/mentions-legales`, `/confidentialite` | Pages légales |
 
 Modes de génération :
@@ -103,7 +103,7 @@ production. Le cookie admin est `httpOnly`, `sameSite=lax`, `secure` en prod.
   toutes les 24 h (table `app_state`, clé `last_cleanup`). Elle marque les
   contenus expirés (`status = 'expired'`), supprime les images associées, puis
   purge les métadonnées 30 jours après expiration.
-- **Manuel** : bouton « Nettoyer » dans `/admin`, ou appel direct :
+- **Manuel** : bouton « Nettoyer » du tableau de bord (chemin secret), ou appel direct :
 
 ```bash
 curl -X POST https://votre-domaine/api/cleanup \
