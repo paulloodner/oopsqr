@@ -37,7 +37,9 @@ export function AdNotice() {
     <div
       role="region"
       aria-label="Information sur la publicité"
-      className="fixed inset-x-0 bottom-0 z-40 mx-auto flex max-w-3xl flex-wrap items-center gap-x-3 gap-y-2 rounded-t-2xl border-t border-cream/15 bg-midnight/95 px-4 py-3 text-cream shadow-2xl backdrop-blur"
+      // Sur mobile, placé AU-DESSUS de la barre de navigation (5,25 rem) pour
+      // ne jamais masquer le bouton « Créer » ; sur desktop, en bas de l'écran.
+      className="fixed inset-x-0 bottom-[5.25rem] z-40 mx-auto flex max-w-3xl flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-cream/15 bg-midnight/95 px-4 py-3 text-cream shadow-2xl backdrop-blur md:bottom-0 md:rounded-t-2xl md:border-t"
     >
       <p className="min-w-0 flex-1 text-xs leading-relaxed text-cream/80">
         <strong className="font-display text-cream">OOPSQR est gratuit.</strong> Les
