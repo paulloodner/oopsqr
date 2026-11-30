@@ -21,13 +21,13 @@ const nextConfig: NextConfig = {
       "form-action 'self'",
       "frame-ancestors 'self'",
       "object-src 'none'",
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://bauval.org https://*.adsterra.com https://pagead2.googlesyndication.com https://*.highperformanceformat.com https://*.pubads.live",
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://bauval.org https://*.adsterra.com https://pagead2.googlesyndication.com https://*.highperformanceformat.com https://*.pubads.live https://nap5k.com",
       "style-src 'self' 'unsafe-inline' https:",
       "img-src 'self' data: blob: https:",
       "font-src 'self' data:",
       "connect-src 'self' https:",
       "frame-src https://bauval.org https://*.adsterra.com https://*.highperformanceformat.com https://*.pubads.live https://googleads.g.doubleclick.net https://tpc.googlesyndication.com",
-      "worker-src 'self' blob:",
+      "worker-src 'self' blob: https://5gvci.com https://nap5k.com",
       "report-uri /api/csp-report",
     ].join("; ");
 
