@@ -55,20 +55,21 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="text-xl text-midnight">Cookies et publicité</h2>
+          <h2 className="text-xl text-midnight">Publicité</h2>
           <p className="mt-2">
-            Sans consentement, seul le cookie de session administrateur est
-            utilisé ; ton choix publicitaire est conservé dans le
-            <strong> stockage local de ton navigateur</strong> (clé
-            <code>oopsqr-consent</code> en <code>localStorage</code>, ce n&apos;est
-            pas un cookie). Les emplacements publicitaires sont discrets et placés
-            après le contenu de révélation. Si tu acceptes la publicité, le
-            fournisseur publicitaire peut déposer des cookies de mesure ou de
-            personnalisation. Tu peux refuser : le service reste entièrement
-            fonctionnel. Tu peux aussi <strong>modifier ou retirer ton choix à tout
-            moment</strong> via « Préférences publicitaires » dans le pied de page :
-            le bandeau de consentement réapparaît et, en cas de refus, les
-            emplacements publicitaires disparaissent.
+            OOPSQR est gratuit et financé par la publicité. Les emplacements sont
+            discrets, placés <strong>après le contenu utile</strong> (la surprise
+            reste le cœur de la page) et clairement identifiés « Publicité ». Ils
+            ne demandent aucune donnée de ta part : pas de compte, pas d&apos;email,
+            et OOPSQR ne transmet aucune information personnelle à la régie.
+          </p>
+          <p className="mt-2">
+            Le fournisseur publicitaire (Adsterra) peut cependant déposer ses
+            propres cookies ou identifiants pour mesurer et cibler les annonces.
+            Ces données sont sous sa responsabilité : tu peux les limiter depuis
+            les réglages de confidentialité de ton navigateur ou un bloqueur de
+            publicités. Aucune pub n&apos;apparaît avant la révélation et aucune
+            fenêtre intrusive n&apos;est utilisée.
           </p>
         </section>
 

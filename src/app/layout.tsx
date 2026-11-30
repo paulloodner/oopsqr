@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Outfit } from "next/font/google";
 import "./globals.css";
-import { ConsentBanner } from "@/components/ConsentBanner";
+import { AdNotice } from "@/components/AdNotice";
 
 // Polices auto-hébergées via next/font : plus aucune requête vers Google
 // Fonts au premier affichage (vie privée + performance, pas de CSS bloquante).
@@ -69,7 +69,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="fr" className={`${inter.variable} ${outfit.variable}`}>
       <body>
         {children}
-        <ConsentBanner />
+        <AdNotice />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}

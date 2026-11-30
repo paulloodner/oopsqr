@@ -915,7 +915,11 @@ export function Creator({
           </div>
         </section>
 
-        <AdSlot variant="editor" />
+        {/* Publicité APRÈS les actions de téléchargement : jamais entre le QR et les
+              boutons, pour éviter tout clic accidentel sur une annonce. */}
+          <div className="mt-8">
+            <AdSlot variant="editor" />
+          </div>
       </div>
 
       {/* colonne de droite */}

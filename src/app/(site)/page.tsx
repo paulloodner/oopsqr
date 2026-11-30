@@ -239,6 +239,7 @@ export default async function HomePage() {
       </section>
 
       <div className="mx-auto max-w-5xl px-4">
+        {/* Coupure naturelle : après les étapes « comment ça marche », avant la FAQ. */}
         <AdSlot variant="home" />
       </div>
 

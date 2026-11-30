@@ -147,9 +147,10 @@ export default function LegalPage() {
             <Link className="underline" href="/confidentialite">
               politique de confidentialité
             </Link>
-            ). Le service est financé par des emplacements publicitaires discrets,
-            soumis à consentement ; aucune publicité n&apos;est affichée avant la
-            révélation d&apos;une surprise et aucune fenêtre bloquante n&apos;est utilisée.
+            ). Le service est gratuit et financé par des emplacements publicitaires
+            discrets, affichés après le contenu et clairement identifiés ; aucune
+            publicité n&apos;est affichée avant la révélation d&apos;une surprise et
+            aucune fenêtre bloquante n&apos;est utilisée.
           </p>
         </section>
 

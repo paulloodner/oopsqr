@@ -6,7 +6,7 @@
  *
  * - Éditeur : personne physique NOMMÉE, non anonyme (art. 1-1 LCEN). Le service
  *   est GRATUIT pour les utilisateurs et financé par la publicité (régie
- *   Adsterra, bannières soumises à consentement). Nom, email, téléphone /
+ *   Adsterra, bannières natives affichées après le contenu). Nom, email,
  *   WhatsApp et pays de résidence sont publiés ; directeur de publication =
  *   éditeur.
  * - Hébergeur : OBLIGATOIREMENT publié (nom/dénomination + adresse, art. 1-1).
@@ -82,7 +82,7 @@ export const LEGAL = {
     },
     {
       id: "adsterra",
-      role: "Régie publicitaire (bannières soumises à consentement)",
+      role: "Régie publicitaire (bannières natives, financement du service gratuit)",
       name: "Adsterra (KeepSolid)",
       address: "Brink House, 1 Customs Street, Kingston, Jamaica",
       website: "https://www.adsterra.com/",

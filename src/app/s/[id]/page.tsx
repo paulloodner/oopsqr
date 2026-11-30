@@ -157,7 +157,10 @@ export default async function RevealPage({
             <ReportButton id={creation.id} color={fg} />
           </div>
 
-          <div className="mt-8">
+          {/* Publicité après le contenu utile (la surprise) et après l'appel à
+              l'action principal : elle ne précède jamais la valeur et n'est pas
+              collée au bouton « Créer le mien ». */}
+          <div className="mt-10">
             <AdSlot variant="reveal" />
           </div>
 

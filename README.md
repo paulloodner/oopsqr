@@ -14,7 +14,7 @@ sans application, avec publicités discrètes et contenus connectés conservés
   **Neon Postgres** (`@neondatabase/serverless`) · `qrcode` · `jsPDF` ·
   `lucide-react`.
 - Déploiement : Render Free (Web Service) · Base : Neon Free · Publicité :
-  Adsterra Native Banner (consent-gated).
+  Adsterra Native Banner (affichée après le contenu).
 - Cahier des charges : [`OOPSQR.txt`](./OOPSQR.txt) · Identité : [`TYPOGRAPHIE.txt`](./TYPOGRAPHIE.txt).
 
 ---
@@ -132,7 +132,8 @@ curl -X POST https://votre-domaine/api/cleanup \
    ⚠️ Si l'activité devient une véritable **activité professionnelle**, ajouter
    l'adresse postale du domicile et l'immatriculation le cas échéant
    (art. 1-1 I).
-4. **Publicité** : consent-gated (`src/lib/consent.ts` + `ConsentBanner`).
+4. **Publicité** : affichée en clair (`AdSlot` + `AdNotice`), positions après le
+   contenu utile.
    Aucun emplacement n'est rendu avant acceptation ; un refus masque
    définitivement les emplacements. Variables : `NEXT_PUBLIC_ADSTERRA_SCRIPT`
    et `NEXT_PUBLIC_ADSTERRA_CONTAINER` (ou AdSense).
@@ -212,7 +213,7 @@ de bord de l'hébergeur (DNS + HTTPS automatique).
 
 **Publicité retenue : Adsterra, format Native Banner** (discret, pas de
 popunder/push). Composant `src/components/AdsterraSlot.tsx`, chargé uniquement
-après consentement (`oopsqr-consent=accepted`). `AdSlot` choisit : AdSense si
+après le contenu utile. `AdSlot` choisit : AdSense si
 configuré, sinon Adsterra, sinon **rien** (aucun placeholder avant accord).
 
 Variables : `NEXT_PUBLIC_ADSTERRA_SCRIPT` (src complet du `invoke.js`) et

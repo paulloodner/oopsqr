@@ -218,6 +218,8 @@ export function LibraryExplorer({
               </div>
               {index === 5 && filtered.length > 6 && (
                 <div className="sm:col-span-2 lg:col-span-3">
+                  {/* Emplacement au milieu de la grille (après la 6ᵉ carte) : coupure naturelle,
+                    un seul bloc publicitaire sur cette page. */}
                   <AdSlot variant="library" />
                 </div>
               )}
