@@ -167,7 +167,7 @@ export function LibraryExplorer({
         {query ? ` pour « ${query} »` : ""}
       </p>
 
-      <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {filtered.map((surprise, index) => {
           const { Icon, bg, fg, tint } = styleFor(surprise.category);
           return (

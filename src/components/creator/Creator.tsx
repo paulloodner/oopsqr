@@ -449,7 +449,7 @@ export function Creator({
             </div>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <button
               type="button"
               onClick={() => changeMode("connected")}
@@ -530,7 +530,7 @@ export function Creator({
                   ))}
                 </select>
               </div>
-              <div className="mt-3 grid max-h-80 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
+              <div className="mt-3 grid max-h-80 grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
                 {filtered.map((s) => (
                   <button
                     key={s.id}
@@ -704,7 +704,7 @@ export function Creator({
             ))}
           </div>
 
-          <div className="mt-5 grid gap-4 sm:grid-cols-2">
+          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label className="field-label">Couleur des modules</label>
               <div className="flex flex-wrap items-center gap-2">
@@ -751,7 +751,7 @@ export function Creator({
             </div>
           </div>
 
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label className="field-label">Forme des modules</label>
               <div className="segmented segmented--light">
@@ -790,7 +790,7 @@ export function Creator({
             </div>
           </div>
 
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label className="field-label" htmlFor="label-top">
                 Texte au-dessus
@@ -849,7 +849,7 @@ export function Creator({
             </div>
           </div>
 
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label className="field-label">Taille du texte</label>
               <input

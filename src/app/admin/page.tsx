@@ -68,7 +68,7 @@ export default async function AdminPage() {
           <AdminCleanup />
         </div>
 
-        <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {cards.map((card) => (
             <div
               key={card.label}
@@ -150,7 +150,7 @@ export default async function AdminPage() {
           </div>
         </section>
 
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <section className="rounded-2xl border border-cream/10 bg-white/[0.04] p-4">
             <h2 className="mb-3 font-display text-lg font-extrabold text-cream">
               Signalements

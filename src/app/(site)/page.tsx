@@ -119,7 +119,7 @@ export default async function HomePage() {
           </p>
         </div>
 
-        <div className="mt-10 grid gap-4 md:grid-cols-3">
+        <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-3">
           {[
             {
               n: "01",
@@ -164,7 +164,7 @@ export default async function HomePage() {
               Tout voir
             </Link>
           </div>
-          <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {surprises.map((surprise, index) => (
               <SurpriseCard key={surprise.id} surprise={surprise} index={index} />
             ))}
@@ -174,7 +174,7 @@ export default async function HomePage() {
 
       {/* FEATURES */}
       <section className="mx-auto max-w-6xl px-4 py-16 md:py-24">
-        <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[0.8fr_1.2fr]">
           <div>
             <p className="font-display text-xs font-extrabold uppercase tracking-[0.18em] text-violet-deep">
               Sous le capot
@@ -193,7 +193,7 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {[
               {
                 Icon: ArrowRight,
@@ -250,7 +250,7 @@ export default async function HomePage() {
           </p>
           <h2 className="mt-2 text-3xl md:text-4xl">Les questions qui reviennent.</h2>
         </div>
-        <div className="mt-8 grid gap-3 md:grid-cols-2">
+        <div className="mt-8 grid grid-cols-1 gap-3 md:grid-cols-2">
           {FAQ_ITEMS.map((item) => (
             <details key={item.q} className="faq-card">
               <summary>{item.q}</summary>

@@ -129,7 +129,7 @@ export function AdminSurprises({ initial }: AdminSurprisesProps) {
       {showForm && (
         <form
           onSubmit={save}
-          className="grid gap-3 rounded-2xl border border-cream/10 bg-white/5 p-4 sm:grid-cols-2"
+          className="grid grid-cols-1 gap-3 rounded-2xl border border-cream/10 bg-white/5 p-4 sm:grid-cols-2"
         >
           <div className="sm:col-span-2 grid grid-cols-[5rem_1fr] gap-3">
             <div>
