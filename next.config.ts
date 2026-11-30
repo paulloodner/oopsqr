@@ -28,6 +28,7 @@ const nextConfig: NextConfig = {
       "connect-src 'self' https:",
       "frame-src https://bauval.org https://*.adsterra.com https://*.highperformanceformat.com https://*.pubads.live https://googleads.g.doubleclick.net https://tpc.googlesyndication.com",
       "worker-src 'self' blob:",
+      "report-uri /api/csp-report",
     ].join("; ");
 
     return [
