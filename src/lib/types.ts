@@ -58,6 +58,13 @@ export interface AdminStats {
 
 export const RETENTION_DAYS = 14;
 export const MAX_TEXT_LENGTH = 1500;
+
+/**
+ * Marqueur mime d'un contenu chiffré localement (AES-GCM) : le serveur stocke
+ * un bloc opaque, sans la clé. La clé voyage dans le fragment d'URL (#k=...),
+ * qui n'est jamais envoyé au serveur HTTP.
+ */
+export const ENCRYPTED_MIME = "application/x-oopsqr-encrypted";
 export const MAX_CAPTION_LENGTH = 140;
 export const REPORT_REASONS = [
   "Contenu choquant",

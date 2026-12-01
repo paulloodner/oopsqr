@@ -2,8 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { db } from "@/lib/db";
+import { ENCRYPTED_MIME } from "@/lib/types";
 import { safeColor } from "@/lib/qr-render";
 import { AdSlot } from "@/components/AdSlot";
+import { EncryptedImage } from "@/components/EncryptedImage";
 import { ReportButton } from "@/components/ReportButton";
 
 export const dynamic = "force-dynamic";
@@ -108,21 +110,27 @@ export default async function RevealPage({
             ) : (
               <>
                 {creation.hasImage ? (
-                  <img
-                    src={`/api/media/${creation.id}`}
-                    // Dimensions intrinsèques : le ratio 1:1 est réservé avant le
-                    // chargement (pas de décalage de mise en page). Les images
-                    // sont générées en 1200×1200 ; `sizes` limite le téléchargement
-                    // à la largeur réellement affichée. Une seule déclinaison
-                    // existe aujourd'hui, d'où un srcSet à un seul candidat.
-                    srcSet={`/api/media/${creation.id} 1200w`}
-                    sizes="(max-width: 640px) 90vw, 32rem"
-                    width={1200}
-                    height={1200}
-                    decoding="async"
-                    alt={creation.caption ?? "Surprise"}
-                    className="mx-auto w-full rounded-2xl object-contain"
-                  />
+                  creation.imageMime === ENCRYPTED_MIME ? (
+                    // Image chiffrée localement : le déchiffrement se fait sur
+                    // l'appareil, avec la clé portée par le fragment de l'URL.
+                    <EncryptedImage id={creation.id} />
+                  ) : (
+                    <img
+                      src={`/api/media/${creation.id}`}
+                      // Dimensions intrinsèques : le ratio 1:1 est réservé avant le
+                      // chargement (pas de décalage de mise en page). Les images
+                      // sont générées en 1200×1200 ; `sizes` limite le téléchargement
+                      // à la largeur réellement affichée. Une seule déclinaison
+                      // existe aujourd'hui, d'où un srcSet à un seul candidat.
+                      srcSet={`/api/media/${creation.id} 1200w`}
+                      sizes="(max-width: 640px) 90vw, 32rem"
+                      width={1200}
+                      height={1200}
+                      decoding="async"
+                      alt={creation.caption ?? "Surprise"}
+                      className="mx-auto w-full rounded-2xl object-contain"
+                    />
+                  )
                 ) : (
                   <p className="py-16 text-midnight/40">Image indisponible.</p>
                 )}

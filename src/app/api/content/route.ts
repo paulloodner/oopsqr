@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { RETENTION_DAYS } from "@/lib/types";
+import { ENCRYPTED_MIME, RETENTION_DAYS } from "@/lib/types";
 import { sanitizeCaption, sanitizeEmoji, sanitizeText } from "@/lib/validation";
 import { hasSameOrigin, hasValidImageMagic, publicOrigin, rateKey } from "@/lib/request";
 import { NextResponse, type NextRequest } from "next/server";
@@ -7,6 +7,9 @@ import { NextResponse, type NextRequest } from "next/server";
 export const dynamic = "force-dynamic";
 
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
+/** Poids maximal d'un blob chiffré (l'ajout GCM est négligeable). */
+const MAX_ENCRYPTED_BYTES = 8 * 1024 * 1024;
+const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/;
 
 export async function POST(req: NextRequest) {
   if (!hasSameOrigin(req)) {
@@ -46,23 +49,40 @@ export async function POST(req: NextRequest) {
   let imageMime: string | null = null;
 
   if (type === "image") {
-    const file = form.get("image");
-    if (!(file instanceof File)) {
-      return NextResponse.json({ error: "image_requise" }, { status: 400 });
+    const encrypted = String(form.get("payload") ?? "").trim();
+    if (encrypted) {
+      // Chemin normal : le client chiffre localement et n'envoie qu'un bloc
+      // opaque. Le serveur ne détient jamais la clé, donc ne peut pas lire
+      // l'image — même en cas de fuite de la base.
+      if (!BASE64.test(encrypted) || encrypted.length > MAX_ENCRYPTED_BYTES) {
+        return NextResponse.json({ error: "payload_invalide" }, { status: 400 });
+      }
+      const bytes = Buffer.from(encrypted, "base64");
+      if (bytes.length === 0 || bytes.length > MAX_ENCRYPTED_BYTES) {
+        return NextResponse.json({ error: "image_trop_lourde" }, { status: 413 });
+      }
+      imageB64 = bytes.toString("base64");
+      imageMime = ENCRYPTED_MIME;
+    } else {
+      // Repli historique : fichier en clair (créations sans chiffrement).
+      const file = form.get("image");
+      if (!(file instanceof File)) {
+        return NextResponse.json({ error: "image_requise" }, { status: 400 });
+      }
+      if (file.size > MAX_IMAGE_BYTES) {
+        return NextResponse.json({ error: "image_trop_lourde" }, { status: 413 });
+      }
+      const mime = file.type;
+      if (!["image/webp", "image/png", "image/jpeg"].includes(mime)) {
+        return NextResponse.json({ error: "image_format" }, { status: 400 });
+      }
+      const bytes = Buffer.from(await file.arrayBuffer());
+      if (!hasValidImageMagic(bytes, mime)) {
+        return NextResponse.json({ error: "image_invalide" }, { status: 400 });
+      }
+      imageB64 = bytes.toString("base64");
+      imageMime = mime;
     }
-    if (file.size > MAX_IMAGE_BYTES) {
-      return NextResponse.json({ error: "image_trop_lourde" }, { status: 413 });
-    }
-    const mime = file.type;
-    if (!["image/webp", "image/png", "image/jpeg"].includes(mime)) {
-      return NextResponse.json({ error: "image_format" }, { status: 400 });
-    }
-    const bytes = Buffer.from(await file.arrayBuffer());
-    if (!hasValidImageMagic(bytes, mime)) {
-      return NextResponse.json({ error: "image_invalide" }, { status: 400 });
-    }
-    imageB64 = bytes.toString("base64");
-    imageMime = mime;
   } else if (!text) {
     return NextResponse.json({ error: "texte_requis" }, { status: 400 });
   }

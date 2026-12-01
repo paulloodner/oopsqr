@@ -155,3 +155,83 @@ export async function exportPdf(
   pdf.save(filename);
   return { level: exportedLevel, preset: preset.id };
 }
+
+/**
+ * Export d'une séquence de QR en PDF multi-pages (12 trames par page A4).
+ * Une image ne tient pas dans un QR unique : imprimer la séquence est la seule
+ * façon de la transporter sans écran. Chaque trame est numérotée pour que la
+ * personne qui scanne sache où elle en est.
+ */
+export async function exportSequencePdf(
+  frames: string[],
+  input: QrInput,
+  filename: string,
+  siteLabel: string
+): Promise<{ pages: number; frames: number }> {
+  if (frames.length === 0) throw new Error("qr_capacity");
+  const { jsPDF } = await import("jspdf");
+  const pdf = new jsPDF({ unit: "mm", format: [210, 297], orientation: "portrait", compress: true });
+
+  const pageWidth = pdf.internal.pageSize.getWidth();
+  const pageHeight = pdf.internal.pageSize.getHeight();
+  const margin = 10;
+  const columns = 3;
+  const rows = 4;
+  const gap = 4;
+  const headerHeight = 10;
+  const perPage = columns * rows;
+  const cellW = (pageWidth - margin * 2 - gap * (columns - 1)) / columns;
+  const cellH = (pageHeight - margin * 2 - headerHeight - gap * (rows - 1)) / rows;
+  const renderW = Math.min(1200, Math.max(600, Math.round((cellW / 25.4) * 300)));
+
+  const canvas = document.createElement("canvas");
+  let pages = 0;
+
+  for (let start = 0; start < frames.length; start += perPage) {
+    const batch = frames.slice(start, Math.min(start + perPage, frames.length));
+
+    pdf.setFillColor(input.bg);
+    pdf.rect(0, 0, pageWidth, pageHeight, "F");
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(11);
+    pdf.setTextColor(input.fg);
+    pdf.text(
+      `OOPSQR · trames ${start + 1} à ${start + batch.length} sur ${frames.length}`,
+      pageWidth / 2,
+      margin,
+      { align: "center" }
+    );
+
+    for (let i = 0; i < batch.length; i += 1) {
+      const result = await drawQrCanvas(canvas, { ...input, data: batch[i] }, renderW);
+      if (!result) throw new Error("qr_capacity");
+      const ratio = canvas.height / canvas.width;
+      const drawW = Math.min(cellW, cellH / ratio);
+      const drawH = drawW * ratio;
+      const col = i % columns;
+      const row = Math.floor(i / columns);
+      const x = margin + col * (cellW + gap) + (cellW - drawW) / 2;
+      const y = margin + headerHeight + row * (cellH + gap) + (cellH - drawH) / 2;
+      pdf.addImage(canvas.toDataURL("image/png"), "PNG", x, y, drawW, drawH, undefined, "FAST");
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(6);
+      pdf.setTextColor(input.fg);
+      pdf.text(String(start + i + 1), x + drawW / 2, y + drawH + 3.2, { align: "center" });
+    }
+
+    pages += 1;
+    if (start + perPage < frames.length) pdf.addPage();
+  }
+
+  const lastPage = pdf.getNumberOfPages();
+  pdf.setPage(lastPage);
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(Math.max(5.5, Math.min(8, pageWidth / 24)));
+  pdf.setTextColor(input.fg);
+  pdf.text(`Créé avec OOPSQR · ${siteLabel}`, pageWidth / 2, pageHeight - margin / 1.7, {
+    align: "center",
+  });
+
+  pdf.save(filename);
+  return { pages, frames: frames.length };
+}

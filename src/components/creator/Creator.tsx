@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import {
   ArrowRight,
   Check,
@@ -25,7 +26,13 @@ import {
 } from "@/lib/qr-render";
 import { COLOR_SWATCHES, QR_THEMES, QUICK_EMOJIS } from "@/lib/themes";
 import { sanitizeCaption, sanitizeEmoji, sanitizeText } from "@/lib/validation";
-import { POSTER_PRESETS, exportPdf, exportPng, exportSvg } from "@/lib/download";
+import {
+  POSTER_PRESETS,
+  exportPdf,
+  exportPng,
+  exportSequencePdf,
+  exportSvg,
+} from "@/lib/download";
 import { prepareLogo } from "@/lib/logo";
 import { isQrIcon, type QrIconKey } from "@/lib/qr-icons";
 import { ImageCropper, type CroppedImage } from "@/components/creator/ImageCropper";
@@ -33,6 +40,17 @@ import { IconPicker } from "@/components/creator/IconPicker";
 import { AdSlot } from "@/components/AdSlot";
 import { useDebouncedValue } from "@/lib/use-debounced";
 import { Toast } from "@/components/Toast";
+import { QrSequence } from "@/components/QrSequence";
+import { blobToBytes } from "@/lib/image-bytes";
+import { compressImageToTarget, CONNECTED_IMAGE_MAX_BYTES } from "@/lib/image-target";
+import { describeCompression } from "@/lib/image-compress";
+import { encryptWithKeyPrefix, encryptWithNewKey } from "@/lib/crypto-payload";
+import {
+  buildImageSequence,
+  describeSequence,
+  OFFLINE_IMAGE_MAX_BYTES,
+  type ImageSequence,
+} from "@/lib/qr-sequence";
 
 type Mode = "connected" | "offline";
 type Source = "library" | "text" | "image";
@@ -80,6 +98,12 @@ export function Creator({
   const [caption, setCaption] = useState("");
   const [image, setImage] = useState<CroppedImage | null>(null);
   const [cropFile, setCropFile] = useState<File | null>(null);
+  /** Séquence de QR calculée pour le mode hors ligne (chiffrée localement). */
+  const [sequence, setSequence] = useState<ImageSequence | null>(null);
+  const [sequenceNote, setSequenceNote] = useState("");
+  const [sequenceBusy, setSequenceBusy] = useState(false);
+  /** Trame visible dans l'aperçu (export de la trame courante possible). */
+  const [frameIndex, setFrameIndex] = useState(0);
   const [logo, setLogo] = useState<string | null>(null);
   const [logoBusy, setLogoBusy] = useState(false);
 
@@ -175,15 +199,15 @@ export function Creator({
     );
   }, [surprises, query, category]);
 
-  const isImage = mode === "connected" && source === "image" && image !== null;
+  const isImage = source === "image" && image !== null;
   const contentText = source === "library" ? selected?.text ?? "" : text;
   const contentEmoji = source === "library" ? selected?.emoji ?? "🎁" : emoji;
   // En mode « Mon image », seule une image importée autorise la génération :
   // un ancien texte saisi dans l'autre onglet ne doit JAMAIS être publié.
-  const hasContent =
-    mode === "connected" && source === "image"
-      ? image !== null
-      : contentText.trim().length > 0;
+  const hasContent = source === "image" ? image !== null : contentText.trim().length > 0;
+
+  /** Mode hors ligne + image : le contenu voyage en séquence de QR, pas en lien. */
+  const offlineImage = mode === "offline" && isImage;
 
   const signature = Signature([
     mode,
@@ -207,14 +231,15 @@ export function Creator({
 
   const stale = created !== null && created.signature !== signature;
   const displayUrl = created?.url ?? `${origin}/s/apercu`;
-  const payload = mode === "offline" ? contentText : displayUrl;
+  const payload = offlineImage ? "" : mode === "offline" ? contentText : displayUrl;
   // La matrice QR n'est recalculée qu'après 200 ms sans frappe (pas à chaque
   // caractère), pour éviter de bloquer le thread principal pendant la saisie.
   const debouncedPayload = useDebouncedValue(payload, 200);
 
   const qr = useMemo(
-    () =>
-      buildQrSvg({
+    () => {
+      if (offlineImage) return null;
+      return buildQrSvg({
         data: debouncedPayload || "OOPSQR",
         fg: safeColor(fg, "#17151F"),
         bg: safeColor(bg, "#F7F5F0"),
@@ -227,8 +252,10 @@ export function Creator({
         iconBottom,
         logo,
         preferredLevel: logo ? "H" : "Q",
-      }),
+      });
+    },
     [
+      offlineImage,
       debouncedPayload,
       fg,
       bg,
@@ -246,7 +273,7 @@ export function Creator({
   const contrast = contrastRatio(safeColor(fg, "#17151F"), safeColor(bg, "#F7F5F0"));
   const bytes = utf8Bytes(contentText);
   const capacityError =
-    mode === "offline" && contentText.length > 0 && !qr
+    mode === "offline" && !isImage && contentText.length > 0 && !qr
       ? "Ce message est trop long pour tenir dans un QR code hors ligne. Raccourcis le texte ou passe en mode connecté."
       : "";
   const contrastError =
@@ -255,19 +282,67 @@ export function Creator({
       : "";
   const inverted = contrast >= 3 && !isLight(bg) && isLight(fg);
 
-  const ready =
-    mode === "offline"
-      ? hasContent && !capacityError && !contrastError
-      : Boolean(created) && !stale && !contrastError;
+  const ready = mode === "connected"
+    ? Boolean(created) && !stale && !contrastError
+    : offlineImage
+      ? Boolean(sequence) && !contrastError
+      : hasContent && !capacityError && !contrastError;
 
   function invalidate() {
     setCreated(null);
     setError("");
   }
 
+  /**
+   * Mode hors ligne + image : compression vers la cible, chiffrement local
+   * (AES-GCM, clé concaténée au payload), puis découpage en trames de QR.
+   * Rien ne quitte l'appareil : le QR porte tout.
+   */
+  useEffect(() => {
+    if (!offlineImage || !image) {
+      setSequence(null);
+      setSequenceNote("");
+      return;
+    }
+    let cancelled = false;
+    setSequenceBusy(true);
+    (async () => {
+      try {
+        const compressed = await compressImageToTarget(image.blob, {
+          maxBytes: OFFLINE_IMAGE_MAX_BYTES,
+          sourceWidth: image.width,
+          sourceHeight: image.height,
+        });
+        if (cancelled) return;
+        if (!compressed) {
+          setSequence(null);
+          setSequenceNote(
+            "Cette image reste trop lourde même après compression automatique. Choisis une image plus simple."
+          );
+          return;
+        }
+        const bytes = await blobToBytes(compressed.blob);
+        const framed = await encryptWithKeyPrefix(bytes);
+        const built = buildImageSequence(framed, "img");
+        if (cancelled) return;
+        setSequence(built);
+        setSequenceNote(describeCompression(image.sourceBytes, compressed.bytes));
+      } catch {
+        if (!cancelled) {
+          setSequence(null);
+          setSequenceNote("Chiffrement impossible sur cet appareil.");
+        }
+      } finally {
+        if (!cancelled) setSequenceBusy(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [offlineImage, image]);
+
   function changeMode(next: Mode) {
     setMode(next);
-    if (next === "offline" && source === "image") setSource("text");
     invalidate();
   }
 
@@ -332,6 +407,7 @@ export function Creator({
     }
     if (mode === "offline") {
       if (capacityError) return;
+      if (offlineImage && !sequence) return;
       setToast("QR code hors ligne prêt à être téléchargé.");
       return;
     }
@@ -346,8 +422,19 @@ export function Creator({
       form.append("caption", isImage ? sanitizeCaption(caption) : "");
       form.append("fg", safeColor(fg, "#17151F"));
       form.append("bg", safeColor(bg, "#F7F5F0"));
+      // Clé de déchiffrement : créée ici, transmise dans le fragment d'URL.
+      // Le serveur ne voit jamais cette clé, donc ne peut pas lire l'image.
+      let keyFragment = "";
       if (isImage && image) {
-        form.append("image", image.blob, "surprise.webp");
+        const compressed = await compressImageToTarget(image.blob, {
+          maxBytes: CONNECTED_IMAGE_MAX_BYTES,
+          sourceWidth: image.width,
+          sourceHeight: image.height,
+        });
+        const bytes = await blobToBytes(compressed?.blob ?? image.blob);
+        const encrypted = await encryptWithNewKey(bytes);
+        keyFragment = `#k=${encrypted.keyB64}`;
+        form.append("payload", encrypted.payload);
       }
       const res = await fetch("/api/content", { method: "POST", body: form });
       const data = await res.json().catch(() => ({}));
@@ -363,7 +450,7 @@ export function Creator({
       }
       setCreated({
         id: data.id,
-        url: data.url,
+        url: `${data.url}${keyFragment}`,
         expiresAt: data.expiresAt,
         signature,
       });
@@ -436,6 +523,17 @@ export function Creator({
     preferredLevel: (logo ? "H" : "Q") as "H" | "Q",
   };
 
+  // Mode image hors ligne : les exports portent sur la trame visible (PNG/SVG)
+  // ou sur la séquence entière (PDF, 12 trames par page).
+  const sequenceFrames = useMemo(
+    () => sequence?.frames.map((frame) => frame.text) ?? [],
+    [sequence]
+  );
+  const visibleFrame = sequenceFrames[frameIndex] ?? sequenceFrames[0] ?? "";
+  const frameInput = visibleFrame ? { ...qrInput, data: visibleFrame } : qrInput;
+  const frameFileName = (extension: string) =>
+    `oopsqr-trame-${frameIndex + 1}-sur-${sequenceFrames.length}.${extension}`;
+
   return (
     <div className="creator-layout grid grid-cols-1 gap-6 lg:grid-cols-[1fr_440px] lg:items-start">
       <div className="space-y-5">
@@ -502,8 +600,6 @@ export function Creator({
               data-active={source === "image"}
               aria-pressed={source === "image"}
               onClick={() => changeSource("image")}
-              disabled={mode === "offline"}
-              title={mode === "offline" ? "Le mode hors ligne accepte uniquement du texte" : ""}
             >
               Mon image
             </button>
@@ -616,7 +712,10 @@ export function Creator({
                   <ImagePlus size={23} strokeWidth={2.2} />
                 </span>
                 <strong>Importer une image</strong>
-                <small>JPG, PNG ou WebP · 10 Mo max · recadrage et compression automatiques</small>
+                <small>
+                  JPG, PNG ou WebP · 10 Mo max · recadrage carré et compression
+                  automatique {mode === "offline" ? "(cible hors ligne : 160 ko)" : ""}
+                </small>
               </label>
               {image && (
                 <div className="flex items-center gap-3 rounded-2xl border border-midnight/10 bg-cream p-3">
@@ -943,7 +1042,27 @@ export function Creator({
           </div>
 
           <div className="qr-stage">
-            {qr ? (
+            {offlineImage ? (
+              sequenceBusy ? (
+                <div className="flex aspect-square w-full max-w-[300px] items-center justify-center rounded-xl bg-white p-6 text-center text-sm text-midnight/50">
+                  Préparation de la séquence de QR…
+                </div>
+              ) : sequence ? (
+                <QrSequence
+                  frames={sequence.frames.map((frame) => frame.text)}
+                  fps={8}
+                  fg={safeColor(fg, "#17151F")}
+                  bg={safeColor(bg, "#F7F5F0")}
+                  dotStyle={dotStyle}
+                  cornerStyle={cornerStyle}
+                  onIndexChange={setFrameIndex}
+                />
+              ) : (
+                <div className="flex aspect-square w-full max-w-[300px] items-center justify-center rounded-xl bg-white p-6 text-center text-sm text-midnight/50">
+                  {sequenceNote || "Ajoute une image pour voir la séquence."}
+                </div>
+              )
+            ) : qr ? (
               <div
                 className="qr-svg"
                 dangerouslySetInnerHTML={{ __html: qr.svg }}
@@ -955,12 +1074,29 @@ export function Creator({
             )}
           </div>
 
+          {offlineImage && sequence && (
+            <p className="mt-3 text-xs text-midnight/55">
+              {describeSequence(sequence.dataBytes)} · {sequenceNote}
+            </p>
+          )}
+
+          {offlineImage && sequence?.warning && (
+            <p className="alert alert--warn mt-2">{sequence.warning}</p>
+          )}
+
           <div className="mt-3 space-y-1 text-xs text-midnight/55">
             <div className="flex justify-between">
               <span>Correction d&apos;erreur</span>
               <strong className="text-midnight">{qr?.level ?? "—"}</strong>
             </div>
-            {mode === "offline" ? (
+            {offlineImage ? (
+              <div className="flex justify-between">
+                <span>QR à scanner</span>
+                <strong className="text-midnight">
+                  {sequence ? `${sequence.count} · ~${sequence.scanSeconds} s` : "—"}
+                </strong>
+              </div>
+            ) : mode === "offline" ? (
               <div className="flex justify-between">
                 <span>Capacité utilisée</span>
                 <strong className="text-midnight">
@@ -1039,8 +1175,14 @@ export function Creator({
             )
           ) : (
             <div className="mt-3 rounded-xl bg-lime/25 p-3 text-xs text-midnight/70">
-              Hors ligne, ton texte n&apos;est jamais envoyé : il est encodé
-              directement dans le QR code, sur ton appareil.
+              Hors ligne, rien n&apos;est envoyé : le contenu est chiffré puis
+              encodé dans les QR codes, sur ton appareil. En mode image, laisse
+              défiler la séquence sous l&apos;appareil photo de la personne. Pour
+              relire une séquence sans caméra, utilise la{" "}
+              <Link href="/hors-ligne" className="font-bold underline">
+                page de recollement
+              </Link>
+              .
             </div>
           )}
 
@@ -1055,31 +1197,41 @@ export function Creator({
               <div className="flex items-center justify-between gap-2">
                 <span className="field-label mb-0">Télécharger</span>
                 <span className="text-[0.68rem] font-semibold text-midnight/40">
-                  PNG · SVG · PDF
+                  {offlineImage ? "PNG · SVG (trame visible) · PDF (séquence)" : "PNG · SVG · PDF"}
                 </span>
               </div>
-              <label className="mt-2 block text-[0.68rem] font-semibold text-midnight/50" htmlFor="pdf-preset">
-                Format du PDF imprimé
-              </label>
-              <select
-                id="pdf-preset"
-                className="mt-1 w-full rounded-xl border border-midnight/10 bg-white px-3 py-2.5 text-sm font-semibold text-midnight"
-                value={preset}
-                onChange={(e) => setPreset(e.target.value)}
-              >
-                {POSTER_PRESETS.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.label}{p.hint ? ` — ${p.hint}` : ""}
-                  </option>
-                ))}
-              </select>
+              {!offlineImage && (
+                <>
+                  <label className="mt-2 block text-[0.68rem] font-semibold text-midnight/50" htmlFor="pdf-preset">
+                    Format du PDF imprimé
+                  </label>
+                  <select
+                    id="pdf-preset"
+                    className="mt-1 w-full rounded-xl border border-midnight/10 bg-white px-3 py-2.5 text-sm font-semibold text-midnight"
+                    value={preset}
+                    onChange={(e) => setPreset(e.target.value)}
+                  >
+                    {POSTER_PRESETS.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.label}{p.hint ? ` — ${p.hint}` : ""}
+                      </option>
+                    ))}
+                  </select>
+                </>
+              )}
             </div>
             <div className="grid grid-cols-3 gap-2" aria-busy={exporting}>
               <button
                 type="button"
                 className="btn btn-primary btn-sm"
                 disabled={!ready || exporting}
-                onClick={() => withExport(() => exportPng(qrInput, fileName("png"), 2200))}
+                onClick={() =>
+                  withExport(() =>
+                    offlineImage
+                      ? exportPng(frameInput, frameFileName("png"), 2200)
+                      : exportPng(qrInput, fileName("png"), 2200)
+                  )
+                }
               >
                 <Download size={14} />
                 {exporting ? "Export…" : "PNG"}
@@ -1088,7 +1240,11 @@ export function Creator({
                 type="button"
                 className="btn btn-secondary btn-sm"
                 disabled={!ready || exporting}
-                onClick={() => withExport(() => exportSvg(qrInput, fileName("svg")))}
+                onClick={() =>
+                  withExport(() =>
+                    offlineImage ? exportSvg(frameInput, frameFileName("svg")) : exportSvg(qrInput, fileName("svg"))
+                  )
+                }
               >
                 <Palette size={14} />
                 SVG
@@ -1099,7 +1255,14 @@ export function Creator({
                 disabled={!ready || exporting}
                 onClick={() =>
                   withExport(() =>
-                    exportPdf(qrInput, preset, fileName("pdf"), origin.replace(/^https?:\/\//, ""))
+                    offlineImage
+                      ? exportSequencePdf(
+                          sequenceFrames,
+                          frameInput,
+                          fileName("pdf"),
+                          origin.replace(/^https?:\/\//, "")
+                        )
+                      : exportPdf(qrInput, preset, fileName("pdf"), origin.replace(/^https?:\/\//, ""))
                   )
                 }
               >

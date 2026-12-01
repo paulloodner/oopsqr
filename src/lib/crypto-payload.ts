@@ -55,22 +55,101 @@ export async function encryptWithNewKey(bytes: Uint8Array): Promise<EncryptedPay
   return { payload: await encryptBytes(bytes, key), keyB64: await keyToBase64(key) };
 }
 
-/** Déchiffre un payload base64 (iv + ciphertext+tag) avec une clé base64. */
-export async function decryptPayload(payloadB64: string, keyB64: string): Promise<Uint8Array> {
+/** Longueur d'une clé AES-256 exportée en brut. */
+export const KEY_BYTES = 32;
+
+/** La clé en octets bruts (pour la concaténer au payload d'un QR autonome). */
+export async function keyBytes(key: CryptoKey): Promise<Uint8Array> {
   const subtle = SUBTLE();
   if (!subtle) throw new Error("chiffrement non supporté");
-  const key = await subtle.importKey(
+  return new Uint8Array(await subtle.exportKey("raw", key));
+}
+
+/**
+ * Chiffre en octets bruts : IV (12) + ciphertext + tag GCM. C'est la forme
+ * transportée dans les QR autonomes, sans passerelle base64 inutile.
+ */
+export async function encryptBytesRaw(bytes: Uint8Array, key: CryptoKey): Promise<Uint8Array> {
+  const subtle = SUBTLE();
+  if (!subtle) throw new Error("chiffrement non supporté");
+  const iv = globalThis.crypto.getRandomValues(new Uint8Array(12));
+  const cipher = await subtle.encrypt(
+    { name: "AES-GCM", iv, tagLength: 128 },
+    key,
+    bytes as unknown as BufferSource
+  );
+  const merged = new Uint8Array(iv.length + cipher.byteLength);
+  merged.set(iv, 0);
+  merged.set(new Uint8Array(cipher), iv.length);
+  return merged;
+}
+
+/** Chiffre avec une clé neuve ET la concatène en tête du résultat. */
+export async function encryptWithKeyPrefix(bytes: Uint8Array): Promise<Uint8Array> {
+  const key = await makeKey();
+  return prependKey(await keyBytes(key), await encryptBytesRaw(bytes, key));
+}
+
+/**
+ * Concatène la clé (32 o) devant le payload chiffré. En mode « QR autonome »
+ * le QR porte alors tout : le scanner récupère l'image au déchiffrement, sans
+ * aucun serveur. La confidentialité repose sur le fait que le QR n'est montré
+ * qu'à qui l'on veut.
+ */
+export function prependKey(key: Uint8Array, payload: Uint8Array): Uint8Array {
+  if (key.length !== KEY_BYTES) throw new Error(`clé de ${KEY_BYTES} octets attendue`);
+  const out = new Uint8Array(key.length + payload.length);
+  out.set(key, 0);
+  out.set(payload, key.length);
+  return out;
+}
+
+/** Sépare la clé du payload ; null si le bloc est trop court. */
+export function splitKey(data: Uint8Array): { key: Uint8Array; payload: Uint8Array } | null {
+  if (data.length <= KEY_BYTES) return null;
+  return { key: data.subarray(0, KEY_BYTES), payload: data.subarray(KEY_BYTES) };
+}
+
+export function b64ToBytes(b64: string): Uint8Array {
+  return new Uint8Array(b64ToBuf(b64));
+}
+
+/** Déchiffre des octets (IV + ciphertext + tag) avec une clé base64. */
+export async function decryptBytes(bytes: Uint8Array, keyB64: string): Promise<Uint8Array> {
+  return decryptBytesWithKey(bytes, b64ToBytes(keyB64));
+}
+
+/** Déchiffre des octets avec une clé brute (cas du QR autonome). */
+export async function decryptBytesWithKey(bytes: Uint8Array, key: Uint8Array): Promise<Uint8Array> {
+  const subtle = SUBTLE();
+  if (!subtle) throw new Error("chiffrement non supporté");
+  const cryptoKey = await subtle.importKey(
     "raw",
-    b64ToBuf(keyB64) as unknown as BufferSource,
+    key as unknown as BufferSource,
     { name: "AES-GCM" },
     true,
     ["decrypt"]
   );
-  const merged = new Uint8Array(b64ToBuf(payloadB64));
-  const iv = merged.subarray(0, 12);
-  const body = merged.subarray(12);
-  const plain = await subtle.decrypt({ name: "AES-GCM", iv, tagLength: 128 }, key, body);
+  return decryptWithKey(bytes, cryptoKey);
+}
+
+async function decryptWithKey(bytes: Uint8Array, cryptoKey: CryptoKey): Promise<Uint8Array> {
+  const subtle = SUBTLE();
+  if (!subtle) throw new Error("chiffrement non supporté");
+  if (bytes.length <= 12) throw new Error("payload trop court");
+  const iv = bytes.subarray(0, 12);
+  const body = bytes.subarray(12);
+  const plain = await subtle.decrypt(
+    { name: "AES-GCM", iv: iv as unknown as BufferSource, tagLength: 128 },
+    cryptoKey,
+    body as unknown as BufferSource
+  );
   return new Uint8Array(plain);
+}
+
+/** Déchiffre un payload base64 (iv + ciphertext+tag) avec une clé base64. */
+export async function decryptPayload(payloadB64: string, keyB64: string): Promise<Uint8Array> {
+  return decryptBytes(b64ToBytes(payloadB64), keyB64);
 }
 
 /** Forme courte de clé affichable dans un lien (32 premiers octets suffisent). */

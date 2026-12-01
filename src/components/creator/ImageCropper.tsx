@@ -9,6 +9,8 @@ export interface CroppedImage {
   height: number;
   bytes: number;
   mime: string;
+  /** Poids du fichier d'origine, pour le résumé de compression. */
+  sourceBytes: number;
 }
 
 interface ImageCropperProps {
@@ -17,7 +19,12 @@ interface ImageCropperProps {
   onComplete: (image: CroppedImage) => void;
 }
 
-const OUTPUT_SIZE = 1200;
+/**
+ * Côté de l'image « maître ». La compression vers le poids cible est appliquée
+ * en aval (mode connecté : publication ; mode hors ligne : séquence de QR),
+ * afin qu'un changement de mode réutilise la même image sans la dégrader.
+ */
+const MASTER_SIDE = 1200;
 
 export function ImageCropper({ file, onCancel, onComplete }: ImageCropperProps) {
   const [url, setUrl] = useState<string>("");
@@ -134,8 +141,8 @@ export function ImageCropper({ file, onCancel, onComplete }: ImageCropperProps) 
     setError("");
     try {
       const canvas = document.createElement("canvas");
-      canvas.width = OUTPUT_SIZE;
-      canvas.height = OUTPUT_SIZE;
+      canvas.width = MASTER_SIDE;
+      canvas.height = MASTER_SIDE;
       const ctx = canvas.getContext("2d");
       if (!ctx) throw new Error("Canvas indisponible.");
       const img = new Image();
@@ -144,13 +151,13 @@ export function ImageCropper({ file, onCancel, onComplete }: ImageCropperProps) 
         img.onload = resolve;
         img.onerror = reject;
       });
-      const scale = OUTPUT_SIZE / viewport;
+      const scale = MASTER_SIDE / viewport;
       const w = drawW * scale;
       const h = drawH * scale;
-      const x = OUTPUT_SIZE / 2 - w / 2 + offset.x * scale;
-      const y = OUTPUT_SIZE / 2 - h / 2 + offset.y * scale;
+      const x = MASTER_SIDE / 2 - w / 2 + offset.x * scale;
+      const y = MASTER_SIDE / 2 - h / 2 + offset.y * scale;
       ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, OUTPUT_SIZE, OUTPUT_SIZE);
+      ctx.fillRect(0, 0, MASTER_SIDE, MASTER_SIDE);
       ctx.imageSmoothingQuality = "high";
       ctx.drawImage(img, x, y, w, h);
 
@@ -168,17 +175,18 @@ export function ImageCropper({ file, onCancel, onComplete }: ImageCropperProps) 
       onComplete({
         blob,
         preview: URL.createObjectURL(blob),
-        width: OUTPUT_SIZE,
-        height: OUTPUT_SIZE,
+        width: MASTER_SIDE,
+        height: MASTER_SIDE,
         bytes: blob.size,
         mime,
+        sourceBytes: file.size,
       });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Échec du recadrage.");
     } finally {
       setBusy(false);
     }
-  }, [drawH, drawW, natural.width, offset.x, offset.y, onComplete, url, viewport, zoom]);
+  }, [drawH, drawW, file.size, natural.width, offset.x, offset.y, onComplete, url, viewport, zoom]);
 
   return (
     <div
@@ -198,8 +206,8 @@ export function ImageCropper({ file, onCancel, onComplete }: ImageCropperProps) 
           </button>
         </div>
         <p className="mb-3 text-xs text-cream/55">
-          Format carré, redimensionnement et compression automatiques. Fais glisser
-          pour centrer le sujet.
+          Recadrage carré en 1200 px. Le poids final est calculé automatiquement
+          selon le mode choisi — rien à régler. Fais glisser pour centrer le sujet.
         </p>
         <div
           ref={viewportRef}
