@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -102,8 +102,8 @@ export function Creator({
   const [sequence, setSequence] = useState<ImageSequence | null>(null);
   const [sequenceNote, setSequenceNote] = useState("");
   const [sequenceBusy, setSequenceBusy] = useState(false);
-  /** Trame visible dans l'aperçu (export de la trame courante possible). */
-  const [frameIndex, setFrameIndex] = useState(0);
+  /** Trame visible dans l'aperçu, tenue à jour sans rendu du parent. */
+  const frameIndexRef = useRef(0);
   const [logo, setLogo] = useState<string | null>(null);
   const [logoBusy, setLogoBusy] = useState(false);
 
@@ -524,15 +524,19 @@ export function Creator({
   };
 
   // Mode image hors ligne : les exports portent sur la trame visible (PNG/SVG)
-  // ou sur la séquence entière (PDF, 12 trames par page).
+  // ou sur la séquence entière (PDF, 12 trames par page). L'index courant est
+  // lu dans une réf au moment du clic : le passer par un état re-rendrait tout
+  // l'éditeur à chaque trame et ferait redémarrer la séquence en boucle.
   const sequenceFrames = useMemo(
     () => sequence?.frames.map((frame) => frame.text) ?? [],
     [sequence]
   );
-  const visibleFrame = sequenceFrames[frameIndex] ?? sequenceFrames[0] ?? "";
-  const frameInput = visibleFrame ? { ...qrInput, data: visibleFrame } : qrInput;
+  const frameInputNow = () => {
+    const text = sequenceFrames[frameIndexRef.current] ?? sequenceFrames[0] ?? "";
+    return text ? { ...qrInput, data: text } : qrInput;
+  };
   const frameFileName = (extension: string) =>
-    `oopsqr-trame-${frameIndex + 1}-sur-${sequenceFrames.length}.${extension}`;
+    `oopsqr-trame-${frameIndexRef.current + 1}-sur-${sequenceFrames.length}.${extension}`;
 
   return (
     <div className="creator-layout grid grid-cols-1 gap-6 lg:grid-cols-[1fr_440px] lg:items-start">
@@ -1049,13 +1053,13 @@ export function Creator({
                 </div>
               ) : sequence ? (
                 <QrSequence
-                  frames={sequence.frames.map((frame) => frame.text)}
+                  frames={sequenceFrames}
                   fps={8}
                   fg={safeColor(fg, "#17151F")}
                   bg={safeColor(bg, "#F7F5F0")}
                   dotStyle={dotStyle}
                   cornerStyle={cornerStyle}
-                  onIndexChange={setFrameIndex}
+                  indexRef={frameIndexRef}
                 />
               ) : (
                 <div className="flex aspect-square w-full max-w-[300px] items-center justify-center rounded-xl bg-white p-6 text-center text-sm text-midnight/50">
@@ -1228,7 +1232,7 @@ export function Creator({
                 onClick={() =>
                   withExport(() =>
                     offlineImage
-                      ? exportPng(frameInput, frameFileName("png"), 2200)
+                      ? exportPng(frameInputNow(), frameFileName("png"), 2200)
                       : exportPng(qrInput, fileName("png"), 2200)
                   )
                 }
@@ -1242,7 +1246,9 @@ export function Creator({
                 disabled={!ready || exporting}
                 onClick={() =>
                   withExport(() =>
-                    offlineImage ? exportSvg(frameInput, frameFileName("svg")) : exportSvg(qrInput, fileName("svg"))
+                    offlineImage
+                      ? exportSvg(frameInputNow(), frameFileName("svg"))
+                      : exportSvg(qrInput, fileName("svg"))
                   )
                 }
               >
@@ -1258,7 +1264,7 @@ export function Creator({
                     offlineImage
                       ? exportSequencePdf(
                           sequenceFrames,
-                          frameInput,
+                          frameInputNow(),
                           fileName("pdf"),
                           origin.replace(/^https?:\/\//, "")
                         )

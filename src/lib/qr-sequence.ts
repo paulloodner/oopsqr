@@ -73,3 +73,17 @@ export function frameTextAt(sequence: ImageSequence, index: number): string {
   const frame = sequence.frames[Math.max(0, Math.min(index, sequence.count - 1))];
   return frame?.text ?? "";
 }
+
+/**
+ * Clé d'identité du CONTENU d'une séquence.
+ *
+ * Le lecteur de QR ne doit redémarrer que si la séquence change réellement.
+ * Comparer l'identité du tableau ne suffit pas : un parent qui se re-rend
+ * recrée le tableau à chaque fois, et la séquence redémarrait alors en boucle
+ * (compteur bloqué sur les premières trames). On compare donc le nombre de
+ * trames et les trames de bord, qui changent avec le contenu.
+ */
+export function sequenceContentKey(frames: string[]): string {
+  if (frames.length === 0) return "";
+  return `${frames.length}:${frames[0]}:${frames[frames.length - 1]}`;
+}

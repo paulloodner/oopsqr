@@ -7,6 +7,7 @@ import {
   OFFLINE_IMAGE_MAX_BYTES,
   buildImageSequence,
   describeSequence,
+  sequenceContentKey,
   sequenceWarning,
 } from "../src/lib/qr-sequence";
 import { decodeQrFrames, estimateFrameCount } from "../src/lib/qr-frames";
@@ -110,6 +111,24 @@ test("chaque trame produit un QR lisible au niveau de correction Q", () => {
     assert.ok(matrix, `trame ${frame.index} : aucun QR possible`);
     assert.equal(matrix.level, "Q", `trame ${frame.index} : niveau dégradé`);
   }
+});
+
+test("clé de contenu : stable pour la même séquence, différente sinon", () => {
+  const frames = ["OQR1|img|3|0|aaaaaa|dGVzdA", "OQR1|img|3|1|aaaaaa|dGVzdA", "OQR1|img|3|2|aaaaaa|dGVzdA"];
+  // Même contenu, tableau recréé (ce que fait un parent qui se re-rend) :
+  // la clé doit être IDENTIQUE, sinon le lecteur redémarre en boucle.
+  assert.equal(sequenceContentKey(frames), sequenceContentKey([...frames]));
+  assert.equal(sequenceContentKey(frames), sequenceContentKey(frames.map((f) => f)));
+
+  // Une autre séquence doit être détectée.
+  const shorter = frames.slice(0, 2);
+  assert.notEqual(sequenceContentKey(frames), sequenceContentKey(shorter));
+  const changed = [...frames];
+  changed[0] = "OQR1|img|3|0|bbbbbb|dGVzdA";
+  assert.notEqual(sequenceContentKey(frames), sequenceContentKey(changed));
+
+  // Séquence vide : pas de redémarrage forcé.
+  assert.equal(sequenceContentKey([]), "");
 });
 
 test("cible hors ligne : cohérente avec un scan raisonnable", () => {

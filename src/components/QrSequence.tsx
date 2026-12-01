@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Pause, Play, RotateCcw } from "lucide-react";
 import { buildQrSvg, safeColor, type DotStyle } from "@/lib/qr-render";
+import { sequenceContentKey } from "@/lib/qr-sequence";
 
 interface QrSequenceProps {
   /** Textes des trames, dans l'ordre d'affichage. */
@@ -14,8 +15,13 @@ interface QrSequenceProps {
   dotStyle: DotStyle;
   cornerStyle: DotStyle;
   logo?: string | null;
-  /** Index affiché, remonté pour l'export de la trame visible. */
-  onIndexChange?: (index: number) => void;
+  /**
+   * Index courant, tenu à jour SANS rendu du composant parent. L'export de la
+   * trame visible lit cette valeur au moment du clic : remonter l'index par un
+   * état re-rendrait tout l'éditeur à chaque trame, et ferait redémarrer la
+   * séquence en boucle (compteur bloqué sur 1-2-3).
+   */
+  indexRef?: React.RefObject<number>;
 }
 
 /**
@@ -34,23 +40,31 @@ export function QrSequence({
   dotStyle,
   cornerStyle,
   logo = null,
-  onIndexChange,
+  indexRef,
 }: QrSequenceProps) {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
-  const callback = useRef(onIndexChange);
-  callback.current = onIndexChange;
 
   const total = frames.length;
 
+  /**
+   * La séquence ne redémarre que si son CONTENU change (voir
+   * `sequenceContentKey`). Repartir de l'identité du tableau ferait redémarrer
+   * à chaque rendu du parent, ce qui bloquait le défilement sur les trames 1-3.
+   */
+  const contentKey = sequenceContentKey(frames);
+  const lastContentKey = useRef(contentKey);
   useEffect(() => {
+    if (lastContentKey.current === contentKey) return;
+    lastContentKey.current = contentKey;
     setIndex(0);
     setPlaying(true);
-  }, [frames]);
+  }, [contentKey]);
 
+  // Publication de l'index courant sans rendu du parent.
   useEffect(() => {
-    callback.current?.(index);
-  }, [index]);
+    if (indexRef) indexRef.current = index;
+  }, [index, indexRef]);
 
   useEffect(() => {
     if (!playing || total <= 1) return;
