@@ -17,6 +17,13 @@ export interface Meme {
   description: string;
   /** Chemin sous /public. */
   image: string;
+  /**
+   * Dimensions réelles du fichier, produites par `scripts/tune-memes.mjs`.
+   * Les déclarer évite deux défauts : le décalage de mise en page (CLS) et le
+   * suréchantillonnage, qui rendrait une image de 128 px floue à l'affichage.
+   */
+  width: number;
+  height: number;
   /** Légendes proposées, courtes pour rester lisibles. */
   topCaption: string;
   bottomCaption: string;
@@ -30,6 +37,8 @@ export const MEMES: Meme[] = [
     description:
       "Une créature ronde rit aux larmes à côté d'un QR dont le centre ricane. LeQR se moque de lui-même.",
     image: "/memes/meme-rigolade.webp",
+    width: 128,
+    height: 128,
     topCaption: "OOPSQR, officiellement diplômé",
     bottomCaption: "404 : sérieux introuvable",
     ton: "autodérision",
@@ -40,6 +49,8 @@ export const MEMES: Meme[] = [
     description:
       "Un perroquet vous juge avec une déception professionnelle. Provocateur, mais jamais vulgaire.",
     image: "/memes/meme-juge.webp",
+    width: 128,
+    height: 128,
     topCaption: "Ce QR était déjà nul",
     bottomCaption: "Mais celui-là... moins",
     ton: "provocation",
@@ -50,6 +61,8 @@ export const MEMES: Meme[] = [
     description:
       "Un bonhomme brandit un panneau d'alerte avec un demi-sourire agacé. Le drame pour un prétexte qui ne le mérite pas.",
     image: "/memes/meme-alerte.webp",
+    width: 144,
+    height: 144,
     topCaption: "Avertissement officiel",
     bottomCaption: "Tu vas scanner. Tu vas le regretter.",
     ton: "sarcasme",

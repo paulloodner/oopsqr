@@ -104,8 +104,8 @@ export default async function MemePage({
           <img
             src={meme.image}
             alt={meme.description}
-            width={bytes.length > 0 ? 256 : 256}
-            height={256}
+            width={meme.width}
+            height={meme.height}
             className="w-full bg-white"
           />
         </div>

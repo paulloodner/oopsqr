@@ -42,8 +42,8 @@ export function MemeShowcase() {
               <img
                 src={meme.image}
                 alt={meme.description}
-                width={256}
-                height={256}
+                width={meme.width}
+                height={meme.height}
                 loading="lazy"
                 className="aspect-square w-full bg-white object-cover"
               />
