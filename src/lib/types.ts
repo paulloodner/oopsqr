@@ -56,6 +56,7 @@ export interface AdminStats {
   storageBytes: number;
 }
 
+/** @deprecated Utiliser BASE_RETENTION_DAYS depuis lib/retention.ts. */
 export const RETENTION_DAYS = 14;
 export const MAX_TEXT_LENGTH = 1500;
 

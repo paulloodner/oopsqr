@@ -39,6 +39,7 @@ import { ImageCropper, type CroppedImage } from "@/components/creator/ImageCropp
 import { IconPicker } from "@/components/creator/IconPicker";
 import { AdSlot } from "@/components/AdSlot";
 import { PostCreationAd } from "@/components/PostCreationAd";
+import { ExtendOffer } from "@/components/ExtendOffer";
 import { useDebouncedValue } from "@/lib/use-debounced";
 import { Toast } from "@/components/Toast";
 import { QrSequence } from "@/components/QrSequence";
@@ -305,6 +306,10 @@ export function Creator({
   // Jeton changé à chaque génération : il relance le compte à rebours
   // publicitaire et verrouille les exports le temps de la vue.
   const [adToken, setAdToken] = useState("");
+  // Durée de vie réelle de la création, renvoyée par l'API : c'est elle
+  // qui décide si l'extension est encore proposée.
+  const [daysLeft, setDaysLeft] = useState(0);
+  const [expiry, setExpiry] = useState("");
   const [exportsUnlocked, setExportsUnlocked] = useState(false);
 
   // Conditions propres au contenu (avant tout verrou publicitaire).
@@ -520,6 +525,9 @@ export function Creator({
       setToast("QR code généré ! Il expire dans 14 jours.");
       // Nouveau QR : la pub et le compte à rebours repartent.
       setAdToken(`connected-${data.id}`);
+      // 14 jours par défaut : l'API peut étendre à 30.
+      setDaysLeft(14);
+      setExpiry(data.expiresAt);
       setExportsUnlocked(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erreur inattendue.");
@@ -1252,8 +1260,18 @@ export function Creator({
                     day: "numeric",
                     month: "long",
                     year: "numeric",
-                  }).format(new Date(created.expiresAt))}
+                  }).format(new Date(expiry || created.expiresAt))}
                 </p>
+
+                <ExtendOffer
+                  id={created.id}
+                  daysLeft={daysLeft}
+                  onExtended={(iso) => {
+                    setDaysLeft(30);
+                    setExpiry(iso);
+                    setToast("QR prolongé à 30 jours !");
+                  }}
+                />
               </div>
             ) : (
               <button

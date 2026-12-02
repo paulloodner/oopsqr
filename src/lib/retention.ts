@@ -16,9 +16,32 @@
 /** Jours de conservation des métadonnées techniques APRÈS effacement du contenu. */
 export const METADATA_RETENTION_DAYS = 30;
 
+/**
+ * Durée de vie par défaut d'un contenu connecté, en jours.
+ *
+ * C'est la valeur qui était précédemment dans `types.ts` sous le nom
+ * `RETENTION_DAYS` : elle vit ici pour que la purge SQL, les textes publics et
+ * l'extension contre une pub partagent la même source de vérité.
+ */
+export const BASE_RETENTION_DAYS = 14;
+
+/** Durée de vie maximale atteignable via l'extension. */
+export const MAX_RETENTION_DAYS = 30;
+
+/** Nombre d'extensions successives autorisées (14 + 16 = 30 jours). */
+export const MAX_EXTENSIONS = 1;
+
+/** Durée de vie après une extension. */
+export function retentionAfterExtension(extensions: number): number {
+  return Math.min(
+    MAX_RETENTION_DAYS,
+    BASE_RETENTION_DAYS + extensions * (MAX_RETENTION_DAYS - BASE_RETENTION_DAYS)
+  );
+}
+
 /** Durée totale pendant laquelle une trace existe en base. */
 export function totalRetentionDays(): number {
-  return 14 + METADATA_RETENTION_DAYS;
+  return MAX_RETENTION_DAYS + METADATA_RETENTION_DAYS;
 }
 
 /**
