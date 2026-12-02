@@ -42,7 +42,11 @@ import { useDebouncedValue } from "@/lib/use-debounced";
 import { Toast } from "@/components/Toast";
 import { QrSequence } from "@/components/QrSequence";
 import { blobToBytes } from "@/lib/image-bytes";
-import { compressImageToTarget, CONNECTED_IMAGE_MAX_BYTES } from "@/lib/image-target";
+import {
+  compressForSingleQr,
+  compressImageToTarget,
+  CONNECTED_IMAGE_MAX_BYTES,
+} from "@/lib/image-target";
 import { describeCompression } from "@/lib/image-compress";
 import { encryptWithKeyPrefix, encryptWithNewKey } from "@/lib/crypto-payload";
 import {
@@ -51,6 +55,7 @@ import {
   OFFLINE_IMAGE_MAX_BYTES,
   type ImageSequence,
 } from "@/lib/qr-sequence";
+import { describeQrImage, type QrAttempt } from "@/lib/qr-image";
 
 type Mode = "connected" | "offline";
 type Source = "library" | "text" | "image";
@@ -102,6 +107,15 @@ export function Creator({
   const [sequence, setSequence] = useState<ImageSequence | null>(null);
   const [sequenceNote, setSequenceNote] = useState("");
   const [sequenceBusy, setSequenceBusy] = useState(false);
+  /**
+   * Image tenant dans UN SEUL QR standard. C'est la voie préférée : le QR est
+   * lisible par n'importe quelle application. `null` = on retombe sur la
+   * séquence (qualité préservée, mais logiciel dédié nécessaire).
+   */
+  const [singleQr, setSingleQr] = useState<{
+    data: string;
+    attempt: QrAttempt;
+  } | null>(null);
   /** Trame visible dans l'aperçu, tenue à jour sans rendu du parent. */
   const frameIndexRef = useRef(0);
   const [logo, setLogo] = useState<string | null>(null);
@@ -290,7 +304,7 @@ export function Creator({
   const ready = mode === "connected"
     ? Boolean(created) && !stale && !contrastError
     : offlineImage
-      ? Boolean(sequence) && !contrastError
+      ? Boolean(sequence || singleQr) && !contrastError
       : hasContent && !capacityError && !contrastError;
 
   function invalidate() {
@@ -306,6 +320,7 @@ export function Creator({
   useEffect(() => {
     if (!offlineImage || !image) {
       setSequence(null);
+      setSingleQr(null);
       setSequenceNote("");
       return;
     }
@@ -313,6 +328,25 @@ export function Creator({
     setSequenceBusy(true);
     (async () => {
       try {
+        // 1. D'abord : UN SEUL QR standard. Compression intelligente vers le
+        //    budget du QR — le plus grand palier dont la qualité tient.
+        const single = await compressForSingleQr(
+          image.blob,
+          image.width,
+          image.height
+        );
+        if (cancelled) return;
+        if (single && single.usable) {
+          setSequence(null);
+          setSingleQr({ data: single.dataUrl, attempt: single.attempt });
+          setSequenceNote(
+            `${describeQrImage(single.attempt)} · ${describeCompression(image.sourceBytes, single.attempt.bytes)}`
+          );
+          return;
+        }
+
+        // 2. Sinon : séquence chiffrée, pour ne pas détruire la qualité.
+        //   Nécessite une application capable de réassembler les trames.
         const compressed = await compressImageToTarget(image.blob, {
           maxBytes: OFFLINE_IMAGE_MAX_BYTES,
           sourceWidth: image.width,
@@ -321,6 +355,7 @@ export function Creator({
         if (cancelled) return;
         if (!compressed) {
           setSequence(null);
+          setSingleQr(null);
           setSequenceNote(
             "Cette image reste trop lourde même après compression automatique. Choisis une image plus simple."
           );
@@ -330,11 +365,17 @@ export function Creator({
         const framed = await encryptWithKeyPrefix(bytes);
         const built = buildImageSequence(framed, "img");
         if (cancelled) return;
+        setSingleQr(null);
         setSequence(built);
-        setSequenceNote(describeCompression(image.sourceBytes, compressed.bytes));
+        setSequenceNote(
+          single
+            ? `1 QR donnerait ${describeQrImage(single.attempt)} — qualité insuffisante, séquence utilisée`
+            : describeCompression(image.sourceBytes, compressed.bytes)
+        );
       } catch {
         if (!cancelled) {
           setSequence(null);
+          setSingleQr(null);
           setSequenceNote("Chiffrement impossible sur cet appareil.");
         }
       } finally {
@@ -537,6 +578,8 @@ export function Creator({
     [sequence]
   );
   const frameInputNow = () => {
+    // Une image tenant dans un seul QR : le QR unique est celui à exporter.
+    if (singleQr) return { ...qrInput, data: singleQr.data };
     const text = sequenceFrames[frameIndexRef.current] ?? sequenceFrames[0] ?? "";
     return text ? { ...qrInput, data: text } : qrInput;
   };
@@ -1054,8 +1097,29 @@ export function Creator({
             {offlineImage ? (
               sequenceBusy ? (
                 <div className="flex aspect-square w-full max-w-[300px] items-center justify-center rounded-xl bg-white p-6 text-center text-sm text-midnight/50">
-                  Préparation de la séquence de QR…
+                  Préparation du QR…
                 </div>
+              ) : singleQr ? (
+                <div
+                  className="qr-svg"
+                  dangerouslySetInnerHTML={{
+                    __html:
+                      buildQrSvg({
+                        data: singleQr.data,
+                        fg: safeColor(fg, "#17151F"),
+                        bg: safeColor(bg, "#F7F5F0"),
+                        dotStyle,
+                        cornerStyle,
+                        labelTop,
+                        labelBottom,
+                        labelScale,
+                        iconTop,
+                        iconBottom,
+                        logo,
+                        preferredLevel: logo ? "H" : "Q",
+                      })?.svg ?? "",
+                  }}
+                />
               ) : sequence ? (
                 <QrSequence
                   frames={sequenceFrames}
@@ -1068,7 +1132,7 @@ export function Creator({
                 />
               ) : (
                 <div className="flex aspect-square w-full max-w-[300px] items-center justify-center rounded-xl bg-white p-6 text-center text-sm text-midnight/50">
-                  {sequenceNote || "Ajoute une image pour voir la séquence."}
+                  {sequenceNote || "Ajoute une image pour voir le QR."}
                 </div>
               )
             ) : qr ? (
@@ -1082,6 +1146,13 @@ export function Creator({
               </div>
             )}
           </div>
+
+          {offlineImage && singleQr && (
+            <p className="mt-3 text-xs text-midnight/55">
+              Un seul QR standard · {describeQrImage(singleQr.attempt)} ·{" "}
+              {describeCompression(image?.sourceBytes ?? 0, singleQr.attempt.bytes)}
+            </p>
+          )}
 
           {offlineImage && sequence && (
             <p className="mt-3 text-xs text-midnight/55">
@@ -1100,9 +1171,13 @@ export function Creator({
             </div>
             {offlineImage ? (
               <div className="flex justify-between">
-                <span>QR à scanner</span>
+                <span>{singleQr ? "QR produit" : "QR à scanner"}</span>
                 <strong className="text-midnight">
-                  {sequence ? `${sequence.count} · ~${sequence.scanSeconds} s` : "—"}
+                  {singleQr
+                    ? `1 · ${singleQr.attempt.side} px`
+                    : sequence
+                      ? `${sequence.count} · ~${sequence.scanSeconds} s`
+                      : "—"}
                 </strong>
               </div>
             ) : mode === "offline" ? (
