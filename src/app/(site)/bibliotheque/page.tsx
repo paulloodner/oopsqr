@@ -7,6 +7,26 @@ import { openGraph } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * Le fil d'Ariane est affiché visuellement : il manquait le balisage, qui donne
+ * le résultat enrichi « fil d'Ariane » dans Google (gain de clic).
+ */
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://oopsqr.onrender.com").replace(/\/$/, "");
+
+const breadcrumbJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Accueil", item: SITE_URL },
+    {
+      "@type": "ListItem",
+      position: 2,
+      name: "Bibliothèque",
+      item: `${SITE_URL}/bibliotheque`,
+    },
+  ],
+};
+
 export const metadata: Metadata = {
   title: "Bibliothèque de blagues pour QR code",
   description:
@@ -77,6 +97,11 @@ export default async function LibraryPage({
           </Link>
         </div>
       </section>
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
     </main>
   );
 }
