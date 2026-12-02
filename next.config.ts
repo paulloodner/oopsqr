@@ -43,6 +43,29 @@ const nextConfig: NextConfig = {
           { key: "Content-Security-Policy", value: csp },
         ],
       },
+      // Les fichiers de `public/` sont servis par Next.js avec `max-age=0` :
+      // ils sont donc re-téléchargés (revalidés) à CHAQUE visite. Or la page
+      // d'un mème charge 30 vignettes et un QR de 116 Ko. Un jour de cache
+      // suffit : les noms de fichiers ne changent pas quand le contenu
+      // change, donc une version périmée doit pouvoir expirer vite.
+      {
+        source: "/memes/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=86400, stale-while-revalidate=604800",
+          },
+        ],
+      },
+      {
+        source: "/brand/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=86400, stale-while-revalidate=604800",
+          },
+        ],
+      },
     ];
   },
 };
