@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { isAdmin } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
 import { formatBytes, formatDateTime } from "@/lib/validation";
+import { METADATA_RETENTION_DAYS } from "@/lib/retention";
 import { AdminCleanup } from "@/components/admin/AdminCleanup";
 import { AdminLogout } from "@/components/admin/AdminLogout";
 import { AdminReports } from "@/components/admin/AdminReports";
@@ -178,8 +179,10 @@ export default async function AdminPage({
         </div>
 
         <p className="text-center text-[0.68rem] text-cream/25">
-          Les contenus expirent après 14 jours. Un nettoyage opportuniste est aussi
-          déclenché lors des nouvelles créations.
+          Les contenus expirent après 14 jours (effacement physique du texte et de
+          l&apos;image) ; les métadonnées sont purgées {METADATA_RETENTION_DAYS} jours
+          plus tard. Un nettoyage opportuniste est aussi déclenché lors des
+          nouvelles créations.
         </p>
       </div>
     </main>

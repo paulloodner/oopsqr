@@ -67,7 +67,7 @@ export function SiteFooter() {
       <div className="mx-auto mt-8 flex max-w-6xl flex-col gap-2 border-t border-cream/10 pt-5 text-xs text-cream/50 sm:flex-row sm:items-center sm:justify-between">
         <p>© {new Date().getFullYear()} OOPSQR. Fait avec malice.</p>
         <p>
-          Contenus connectés conservés 14 jours · Aucune donnée personnelle demandée.
+          Contenu effacé à 14 jours · Aucune donnée personnelle demandée.
         </p>
       </div>
     </footer>

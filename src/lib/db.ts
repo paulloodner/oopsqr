@@ -2,6 +2,7 @@ import { neon } from "@neondatabase/serverless";
 
 import { randomId } from "./validation";
 import { SEED_SURPRISES } from "./seed-surprises";
+import { metadataPurgeCutoff } from "./retention";
 import type {
   AdminStats,
   Creation,
@@ -309,15 +310,18 @@ export const db = {
     for (const row of expiring) {
       // Suppression PHYSIQUE du contenu à J+14 (promesse publique) : texte,
       // emoji, légende et image sont effacés. Seules les métadonnées
-      // techniques (id, dates, compteurs) subsistent jusqu'à la purge à J+44.
+      // techniques (id, dates, compteurs) subsistent jusqu'à la purge à J+14 + METADATA_RETENTION_DAYS (voir lib/retention.ts).
       await sql`
         UPDATE creations
         SET status = 'expired', imageB64 = NULL, imageMime = NULL,
             text = NULL, emoji = NULL, caption = NULL
         WHERE id = ${row.id}`;
     }
+    // La conversion explicite évite de dépendre de l'inférence de type du
+    // paramètre : le pilote sérialise les `Date` en horodatage, et la garde
+    // `::timestamptz` couvre les deux cas.
     const purge = await sql`
-      DELETE FROM creations WHERE status = 'expired' AND expiresAt <= now() - INTERVAL '30 days' RETURNING id`;
+      DELETE FROM creations WHERE status = 'expired' AND expiresAt <= (${metadataPurgeCutoff()})::timestamptz RETURNING id`;
     await sql`DELETE FROM rate_limits WHERE resetAt < ${Date.now() - 24 * 60 * 60 * 1000}`;
     if (expiring.length > 0) await this.recordEvent("cleanup", `${expiring.length} expiration(s)`);
     return { expired: expiring.length, removedFiles: expiring.length, purged: affected(purge) };

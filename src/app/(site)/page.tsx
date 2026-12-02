@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { SurpriseCard } from "@/components/SurpriseCard";
 import { MiniCreator } from "@/components/MiniCreator";
 import { AdSlot } from "@/components/AdSlot";
+import { METADATA_RETENTION_DAYS } from "@/lib/retention";
 
 // Page publique mise en cache (ISR, 5 min) plutôt que SSR à chaque requête :
 // le contenu change peu, et l'hébergeur gratuit reste ainsi réactif à chaud.
@@ -16,7 +17,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "Que se passe-t-il après 14 jours ?",
-    a: "Les contenus connectés sont supprimés. Les QR hors ligne, eux, continuent de fonctionner.",
+    a: `Le contenu (texte, image, légende) est physiquement effacé de la base et le lien cesse de fonctionner. Ne restent que des compteurs de statistiques, supprimés ${METADATA_RETENTION_DAYS} jours plus tard. Les QR hors ligne, eux, continuent de fonctionner.`,
   },
   {
     q: "Puis-je mettre une image ?",

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LEGAL } from "@/lib/legal";
+import { METADATA_RETENTION_DAYS } from "@/lib/retention";
 
 export const metadata: Metadata = {
   title: "Confidentialité",
@@ -37,8 +38,8 @@ export default function PrivacyPage() {
             le contenu (texte, emoji, légende, image) est <strong>physiquement effacé
             de la base de données</strong> et le lien de révélation devient invalide.
             Seules les métadonnées techniques nécessaires à la gestion (identifiant,
-            dates, compteurs) peuvent être conservées jusqu&apos;à 30 jours après
-            expiration, puis purgées. La purge est déclenchée par l&apos;activité du
+            dates, compteurs) peuvent être conservées jusqu&apos;à{" "}
+            {METADATA_RETENTION_DAYS} jours après expiration, puis purgées. La purge est déclenchée par l&apos;activité du
             site (au moins une fois par 24 h) et peut aussi être lancée manuellement
             depuis l&apos;espace d&apos;administration.
           </p>

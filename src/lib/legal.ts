@@ -68,7 +68,7 @@ export const LEGAL = {
     },
     {
       id: "neon",
-      role: "Base de données (contenus des QR codes, expiration 14 jours)",
+      role: "Base de données (contenus des QR codes effacés à 14 jours, métadonnées purgées à 30 jours)",
       name: "Neon Inc.",
       address: "2088 University Avenue, Palo Alto, CA 94301, États-Unis",
       website: "https://neon.tech/",

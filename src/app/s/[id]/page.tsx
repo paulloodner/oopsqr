@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { ENCRYPTED_MIME } from "@/lib/types";
 import { safeColor } from "@/lib/qr-render";
 import { rateKey } from "@/lib/request";
+import { METADATA_RETENTION_DAYS } from "@/lib/retention";
 import { AdSlot } from "@/components/AdSlot";
 import { EncryptedImage } from "@/components/EncryptedImage";
 import { ReportButton } from "@/components/ReportButton";
@@ -48,8 +49,9 @@ export default async function RevealPage({
         <span className="text-6xl">🫥</span>
         <h1 className="mt-4 text-4xl md:text-5xl">Cette surprise a disparu.</h1>
         <p className="mt-3 max-w-md text-sm leading-relaxed text-midnight/55">
-          Les contenus connectés OOPSQR sont conservés 14 jours, puis supprimés
-          automatiquement. Ce lien n&apos;est plus valide.
+          Le contenu de cette surprise a été physiquement effacé au bout de
+          14 jours : le lien ne fonctionne plus. Ne restent que des compteurs de
+          statistiques, supprimés {METADATA_RETENTION_DAYS} jours plus tard.
         </p>
         <Link href="/creer" className="btn btn-primary mt-6">
           Créer un nouveau QR code

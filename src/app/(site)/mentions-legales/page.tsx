@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LEGAL } from "@/lib/legal";
+import { METADATA_RETENTION_DAYS } from "@/lib/retention";
 
 export const metadata: Metadata = {
   title: "Mentions légales",
@@ -95,8 +96,10 @@ export default function LegalPage() {
           <p className="mt-2">
             OOPSQR permet de créer gratuitement des QR codes renvoyant vers un contenu
             humoristique, une image ou un message personnel. Le service est accessible
-            sans création de compte. Les contenus connectés sont conservés pendant
-            14 jours, puis supprimés automatiquement ; les QR codes « hors ligne »
+            sans création de compte. Le contenu connecté est effacé au bout de
+            14 jours ; seules des métadonnées techniques (identifiant, dates,
+            compteurs) subsistent {METADATA_RETENTION_DAYS} jours de plus pour
+            les statistiques, puis sont purgées. Les QR codes « hors ligne »
             encodent directement le texte et ne dépendent d&apos;aucun serveur.
           </p>
         </section>
