@@ -262,7 +262,10 @@ export const db = {
       WHERE id = ${id} AND status = 'active' AND expiresAt <= ${new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString()}
       RETURNING expiresAt`;
     if (!Array.isArray(res) || res.length === 0) return null;
-    return iso((res[0] as { expiresAt?: unknown }).expiresAt);
+    // Le driver peut renvoyer les colonnes en minuscules (`expiresat`) : les
+    // deux écritures sont lues, comme partout ailleurs dans ce fichier.
+    const row = res[0] as { expiresAt?: unknown; expiresat?: unknown };
+    return iso(row.expiresAt ?? row.expiresat);
   },
   async reportCreation(id: string, reason: string): Promise<boolean> {
     await ensureSchema();

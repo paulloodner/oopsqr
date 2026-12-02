@@ -61,8 +61,8 @@ export async function POST(
   }
 
   const target = retentionAfterExtension(extensionsUsed(daysLeft) + 1);
-  const expiresAt = await db.extendCreation(id, EXTENSION_DAYS);
-  if (!expiresAt) {
+  const extended = await db.extendCreation(id, EXTENSION_DAYS);
+  if (!extended) {
     // La garde SQL a refusé : une autre requête a déjà prolongé cette
     // création entre notre lecture et notre écriture.
     return NextResponse.json(
@@ -70,6 +70,13 @@ export async function POST(
       { status: 409 }
     );
   }
+
+  // La date affichée est relue en base : c'est elle qui fait foi, et non la
+  // valeur renvoyée par l'UPDATE (dont la lecture peut varier selon le
+  // pilote). Une date fausse affichée à l'utilisateur serait pire qu'une
+  // absence de date.
+  const updated = await db.getCreation(id);
+  const expiresAt = updated?.expiresAt ?? extended;
 
   return NextResponse.json({
     ok: true,
