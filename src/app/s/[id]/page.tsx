@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { db } from "@/lib/db";
 import { ENCRYPTED_MIME } from "@/lib/types";
 import { safeColor } from "@/lib/qr-render";
+import { rateKey } from "@/lib/request";
 import { AdSlot } from "@/components/AdSlot";
 import { EncryptedImage } from "@/components/EncryptedImage";
 import { ReportButton } from "@/components/ReportButton";
@@ -59,7 +61,16 @@ export default async function RevealPage({
     );
   }
 
-  await db.incrementView(creation.id);
+  // Compteur de vues borné par IP (300/heure) : c'était le seul chemin
+  // d'écriture sans limite. Sans ce garde-fou, un seul lien martelé en boucle
+  // gonflerait le compteur affiché et consommerait le quota de la base.
+  // Le seuil reste largement au-dessus d'un usage réel (plusieurs personnes
+  // peuvent scanner le même QR derrière une même adresse publique).
+  const viewRequest = new Request("https://oopsqr.local/", {
+    headers: new Headers(await headers()),
+  });
+  const counted = await db.checkRateLimit(rateKey(viewRequest, "view"), 300, 60 * 60 * 1000);
+  if (counted) await db.incrementView(creation.id);
 
   const fg = safeColor(creation.fg, "#17151F");
   const bg = safeColor(creation.bg, "#F7F5F0");
@@ -147,7 +158,7 @@ export default async function RevealPage({
           </div>
 
           <p className="mt-4 text-center text-xs" style={{ color: `${fg}80` }}>
-            Scanné {creation.views + 1} fois · disparaît le{" "}
+            Scanné {counted ? creation.views + 1 : creation.views} fois · disparaît le{" "}
             {new Intl.DateTimeFormat("fr-FR", {
               day: "numeric",
               month: "long",

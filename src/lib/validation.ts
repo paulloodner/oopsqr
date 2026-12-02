@@ -44,10 +44,6 @@ export function randomId(length = 8): string {
   return out;
 }
 
-export function isValidId(value: string): boolean {
-  return /^[23456789a-hjkmnp-z A-HJ-NP-Z]{6,16}$/i.test(value);
-}
-
 export function formatBytes(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return "0 Ko";
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} Ko`;

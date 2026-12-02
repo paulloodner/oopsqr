@@ -98,12 +98,4 @@ export const COLOR_SWATCHES = [
   "#0EA5E9",
 ];
 
-export const LABEL_IDEAS = [
-  "SCANNE-MOI",
-  "UNE SURPRISE T'ATTEND",
-  "WIFI GRATUIT ICI",
-  "SCANNE POUR LE WIFI",
-  "TU NE DEVINERAS JAMAIS",
-];
-
 export const QUICK_EMOJIS = ["🎁", "😂", "👀", "🤡", "📶", "🏆", "💥", "🙃", "🕵️", "🥇", "🔮", "👑"];

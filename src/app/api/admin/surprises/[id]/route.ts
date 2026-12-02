@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { isAdmin } from "@/lib/admin-auth";
 import { hasSameOrigin } from "@/lib/request";
 import { sanitizeEmoji, sanitizeLine, sanitizeText } from "@/lib/validation";
+import { MAX_TEXT_LENGTH } from "@/lib/types";
 import { NextResponse, type NextRequest } from "next/server";
 
 export const dynamic = "force-dynamic";
@@ -34,7 +35,7 @@ export async function PATCH(
     category: body.category === undefined ? existing.category : sanitizeLine(body.category, 40) || "Divers",
     description: body.description === undefined ? existing.description : sanitizeLine(body.description, 160),
     emoji: body.emoji === undefined ? existing.emoji : sanitizeEmoji(body.emoji) || "🎁",
-    text: body.text === undefined ? existing.text : sanitizeText(body.text, 1500),
+    text: body.text === undefined ? existing.text : sanitizeText(body.text, MAX_TEXT_LENGTH),
     active: body.active === undefined ? existing.active : Boolean(body.active),
     sort: body.sort === undefined ? existing.sort : Number(body.sort) || 0,
   };

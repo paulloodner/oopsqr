@@ -298,10 +298,6 @@ export function buildQrSvg(input: QrInput): BuiltQr | null {
   return { svg, level: matrix.level, layout };
 }
 
-export function svgDataUrl(svg: string): string {
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-}
-
 function roundRect(
   ctx: CanvasRenderingContext2D,
   x: number,

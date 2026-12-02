@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { isAdmin } from "@/lib/admin-auth";
 import { hasSameOrigin } from "@/lib/request";
 import { sanitizeEmoji, sanitizeLine, sanitizeText } from "@/lib/validation";
+import { MAX_TEXT_LENGTH } from "@/lib/types";
 import { NextResponse, type NextRequest } from "next/server";
 
 export const dynamic = "force-dynamic";
@@ -31,7 +32,7 @@ function parse(payload: SurprisePayload) {
   const category = sanitizeLine(payload.category, 40) || "Divers";
   const description = sanitizeLine(payload.description, 160);
   const emoji = sanitizeEmoji(payload.emoji) || "🎁";
-  const text = sanitizeText(payload.text, 1500);
+  const text = sanitizeText(payload.text, MAX_TEXT_LENGTH);
   const active = payload.active === undefined ? true : Boolean(payload.active);
   const sort = Number.isFinite(Number(payload.sort)) ? Number(payload.sort) : 0;
   return { title, category, description, emoji, text, active, sort };

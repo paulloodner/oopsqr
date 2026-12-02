@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 
 import {
   clientIp,
-  extensionFor,
   hasSameOrigin,
   hasValidImageMagic,
 } from "../src/lib/request";
@@ -17,12 +16,6 @@ test("hasValidImageMagic : vérifie la signature réelle du fichier", () => {
   assert.equal(hasValidImageMagic(Buffer.from("RIFF1234WEBP00"), "image/webp"), true);
   assert.equal(hasValidImageMagic(Buffer.from("RIFF1234WAVE00"), "image/webp"), false);
   assert.equal(hasValidImageMagic(PNG, "image/jpeg"), false);
-});
-
-test("extensionFor : mime -> extension", () => {
-  assert.equal(extensionFor("image/webp"), "webp");
-  assert.equal(extensionFor("image/jpeg"), "jpg");
-  assert.equal(extensionFor("image/png"), "png");
 });
 
 test("clientIp : première IP de x-forwarded-for, sinon x-real-ip", () => {

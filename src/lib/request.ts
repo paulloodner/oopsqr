@@ -57,7 +57,3 @@ export function hasValidImageMagic(bytes: Buffer, mime: string): boolean {
   }
   return false;
 }
-
-export function extensionFor(mime: string): string {
-  return mime === "image/webp" ? "webp" : mime === "image/jpeg" ? "jpg" : "png";
-}

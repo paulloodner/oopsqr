@@ -94,40 +94,4 @@ export const LEGAL = {
     address: string;
     website: string;
   }>,
-
-  /**
-   * Hébergeurs alternatifs (si changement d'hébergeur) — l'identité légale de
-   * chacun est prête à être recopiée dans `host`.
-   */
-  hostCandidates: [
-    {
-      id: "render",
-      name: "Render Services, Inc.",
-      address: "525 Brannan Street, Suite 300, San Francisco, CA 94107, États-Unis",
-      website: "https://render.com/",
-      note: "Hébergeur retenu : Web Service Free, compatible usage commercial et publicité.",
-    },
-    {
-      id: "oracle",
-      name: "Oracle Corporation",
-      address: "500 Oracle Parkway, Redwood Shores, CA 94065, États-Unis",
-      website: "https://www.oracle.com/cloud/",
-      note: "Always Free : VPS persistant, sans cold-start (alternative à Render).",
-    },
-    {
-      id: "cloudflare",
-      name: "Cloudflare, Inc.",
-      address: "101 Townsend Street, San Francisco, CA 94107, États-Unis",
-      website: "https://www.cloudflare.com/",
-      note: "Workers/Pages : bande passante illimitée ; nécessite d'adapter le runtime.",
-    },
-    {
-      id: "ovh",
-      name: "OVH SAS",
-      address: "2 rue Kellermann, 59100 Roubaix, France",
-      phone: "+33 9 72 10 10 07",
-      website: "https://www.ovhcloud.com/",
-      note: "Offres d'entrée payantes mais hébergement France/EU.",
-    },
-  ] as Array<LegalHost & { id: string; note: string }>,
 };

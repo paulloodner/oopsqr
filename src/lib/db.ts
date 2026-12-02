@@ -349,11 +349,6 @@ export const db = {
     await ensureSchema();
     await sql`INSERT INTO events (name, detail, createdAt) VALUES (${name}, ${detail ?? null}, now())`;
   },
-  async listEvents(limit = 50): Promise<Array<{ id: number; name: string; detail: string | null; createdAt: string }>> {
-    await ensureSchema();
-    const rows = (await sql`SELECT * FROM events ORDER BY id DESC LIMIT ${limit}`) as any[];
-    return rows.map((r) => ({ id: r.id, name: r.name, detail: r.detail, createdAt: new Date(r.createdAt ?? r.createdat).toISOString() }));
-  },
 
   /* stats */
   async getStats(): Promise<AdminStats> {
