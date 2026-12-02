@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { db } from "@/lib/db";
+import { GUIDES } from "@/lib/guides";
 
 // Le sitemap lit la base : il est donc revalidé plutôt que figé au build, pour
 // qu'une surprise ajoutée depuis l'administration apparaisse sans rebuild.
@@ -49,5 +50,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // restent déclarées.
   }
 
-  return [...fixed, ...perSurprise];
+  // Guides informationnels : ils capent les requêtes « comment faire… » et
+  // alimentent la citation par les moteurs de réponse.
+  const guides: MetadataRoute.Sitemap = GUIDES.map((guide) => ({
+    url: `${base}/${guide.slug}`,
+    lastModified: STATIC_PAGES_UPDATED,
+    changeFrequency: "monthly",
+    priority: 0.6,
+  }));
+
+  return [...fixed, ...perSurprise, ...guides];
 }
