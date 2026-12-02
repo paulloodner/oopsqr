@@ -38,6 +38,7 @@ import { isQrIcon, type QrIconKey } from "@/lib/qr-icons";
 import { ImageCropper, type CroppedImage } from "@/components/creator/ImageCropper";
 import { IconPicker } from "@/components/creator/IconPicker";
 import { AdSlot } from "@/components/AdSlot";
+import { PostCreationAd } from "@/components/PostCreationAd";
 import { useDebouncedValue } from "@/lib/use-debounced";
 import { Toast } from "@/components/Toast";
 import { QrSequence } from "@/components/QrSequence";
@@ -301,11 +302,24 @@ export function Creator({
       : "";
   const inverted = contrast >= 3 && !isLight(bg) && isLight(fg);
 
-  const ready = mode === "connected"
-    ? Boolean(created) && !stale && !contrastError
-    : offlineImage
-      ? Boolean(sequence || singleQr) && !contrastError
-      : hasContent && !capacityError && !contrastError;
+  // Jeton changé à chaque génération : il relance le compte à rebours
+  // publicitaire et verrouille les exports le temps de la vue.
+  const [adToken, setAdToken] = useState("");
+  const [exportsUnlocked, setExportsUnlocked] = useState(false);
+
+  // Conditions propres au contenu (avant tout verrou publicitaire).
+  const readyBeforeAd =
+    mode === "connected"
+      ? Boolean(created) && !stale && !contrastError
+      : offlineImage
+        ? Boolean(sequence || singleQr) && !contrastError
+        : hasContent && !capacityError && !contrastError;
+
+  // Un QR vient d'être produit : les exports attendent la vue de la pub. Sans
+  // ça, la régie ne compte pas l'impression et le service gratuit n'est plus
+  // financé. Le contenu, lui, reste entièrement lisible et personnalisable.
+  const awaitingAd = adToken !== "" && !exportsUnlocked;
+  const ready = readyBeforeAd && !awaitingAd;
 
   function invalidate() {
     setCreated(null);
@@ -455,6 +469,9 @@ export function Creator({
       if (capacityError) return;
       if (offlineImage && !sequence) return;
       setToast("QR code hors ligne prêt à être téléchargé.");
+      // Idem en hors ligne : un QR tout neuf, donc une pub à montrer.
+      setAdToken(`offline-${Date.now()}`);
+      setExportsUnlocked(false);
       return;
     }
     setBusy(true);
@@ -501,6 +518,9 @@ export function Creator({
         signature,
       });
       setToast("QR code généré ! Il expire dans 14 jours.");
+      // Nouveau QR : la pub et le compte à rebours repartent.
+      setAdToken(`connected-${data.id}`);
+      setExportsUnlocked(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erreur inattendue.");
     } finally {
@@ -523,6 +543,9 @@ export function Creator({
   }
 
   const [exporting, setExporting] = useState(false);
+
+
+
 
   async function withExport(action: () => Promise<unknown> | unknown) {
     if (!ready) {
@@ -1360,6 +1383,15 @@ export function Creator({
               <p className="text-center text-[0.7rem] text-midnight/40">
                 Génère ton QR pour activer les téléchargements.
               </p>
+            )}
+
+            {/* Pub et compte à rebours APRÈS la génération : l'utilisateur a
+                déjà son QR sous les yeux, l'attente ne le prive de rien. */}
+            {adToken !== "" && (
+              <PostCreationAd
+                token={adToken}
+                onReady={() => setExportsUnlocked(true)}
+              />
             )}
           </div>
         </div>

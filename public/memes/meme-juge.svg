@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Aplats : lavande #E9E4FF / violet #6A3BE0 + #4A1FA8 / lime #C6F432 / blanc / encre #2E0F6E -->
+  <rect width="512" height="512" fill="#E9E4FF"/>
+
+  <!-- Corps -->
+  <path d="M256 400 C 150 400, 92 330, 92 252 C 92 220, 112 198, 140 198 L 372 198 C 400 198, 420 220, 420 252 C 420 330, 362 400, 256 400 Z" fill="#6A3BE0"/>
+  <!-- Poitrine blanche -->
+  <path d="M256 386 C 206 386, 178 354, 178 318 C 178 288, 200 268, 228 268 L 284 268 C 312 268, 334 288, 334 318 C 334 354, 306 386, 256 386 Z" fill="#FFFFFF"/>
+  <!-- Plume lime sur la poitrine -->
+  <path d="M256 276 L280 326 L256 362 L232 326 Z" fill="#C6F432"/>
+
+  <!-- Ailes -->
+  <path d="M416 250 C 466 250, 484 288, 474 340 C 466 378, 430 388, 408 378 C 424 336, 420 288, 416 250 Z" fill="#4A1FA8"/>
+  <path d="M96 250 C 46 250, 28 288, 38 340 C 46 378, 82 388, 104 378 C 88 336, 92 288, 96 250 Z" fill="#4A1FA8"/>
+
+  <!-- Plumes de queue lime -->
+  <path d="M466 340 L508 372 L458 380 Z" fill="#C6F432"/>
+  <path d="M46 340 L4 372 L54 380 Z" fill="#C6F432"/>
+
+  <!-- Cou violet -->
+  <path d="M206 198 L200 140 L312 140 L306 198 Z" fill="#6A3BE0"/>
+
+  <!-- Tete blanche, liseré violet -->
+  <circle cx="256" cy="188" r="112" fill="#FFFFFF"/>
+  <circle cx="256" cy="188" r="112" fill="none" stroke="#4A1FA8" stroke-width="14"/>
+
+  <!-- Huppe lime, trois plumes -->
+  <path d="M256 60 L284 136 L256 124 L228 136 Z" fill="#C6F432"/>
+  <path d="M194 88 L232 148 L206 136 Z" fill="#C6F432"/>
+  <path d="M318 88 L280 148 L306 136 Z" fill="#C6F432"/>
+
+  <!-- Bec ink crochu -->
+  <path d="M196 234 C 202 214, 252 208, 300 220 C 322 226, 328 248, 310 266 C 288 282, 236 282, 214 272 C 198 264, 192 250, 196 234 Z" fill="#2E0F6E"/>
+  <path d="M222 264 C 244 276, 292 274, 312 258 C 300 276, 248 280, 226 272 Z" fill="#E9E4FF"/>
+
+  <!-- Yeux qui jugent : pupille basse, paupiere lourde -->
+  <circle cx="166" cy="170" r="28" fill="#4A1FA8"/>
+  <circle cx="346" cy="170" r="28" fill="#4A1FA8"/>
+  <circle cx="166" cy="170" r="11" fill="#FFFFFF"/>
+  <circle cx="346" cy="170" r="11" fill="#FFFFFF"/>
+  <circle cx="166" cy="176" r="8" fill="#2E0F6E"/>
+  <circle cx="346" cy="176" r="8" fill="#2E0F6E"/>
+  <path d="M138 152 A 28 28 0 0 1 194 154 L 138 154 Z" fill="#4A1FA8"/>
+  <path d="M318 154 A 28 28 0 0 1 374 152 L 374 154 L 318 154 Z" fill="#4A1FA8"/>
+  <!-- Sourcils obliques, mecontents -->
+  <path d="M130 128 L196 142" stroke="#2E0F6E" stroke-width="12" stroke-linecap="round"/>
+  <path d="M316 142 L382 128" stroke="#2E0F6E" stroke-width="12" stroke-linecap="round"/>
+</svg>

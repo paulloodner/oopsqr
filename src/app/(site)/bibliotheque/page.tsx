@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { ArrowRight, Dices, Sparkles } from "lucide-react";
 import { db } from "@/lib/db";
 import { LibraryExplorer } from "@/components/LibraryExplorer";
+import { MemeShowcase } from "@/components/MemeShowcase";
 import { openGraph } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -81,6 +82,12 @@ export default async function LibraryPage({
 
       <div className="mt-8">
         <LibraryExplorer surprises={surprises} initialCategory={c} />
+      </div>
+
+      {/* Les mèmes passent AVANT les surprises texte : c'est le seul contenu
+          illustré de la bibliothèque, donc le plus différenciant. */}
+      <div className="mt-14">
+        <MemeShowcase />
       </div>
 
       <section className="mt-14 rounded-3xl bg-white p-6 md:p-10">
