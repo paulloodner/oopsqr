@@ -14,7 +14,7 @@ export function AdminCleanup() {
       const data = await res.json();
       if (!res.ok) throw new Error();
       setMessage(
-        `${data.expired} expiration(s), ${data.removedFiles} fichier(s) supprimé(s), ${data.purged} ligne(s) purgée(s).`
+        `${data.expired} contenu(s) effacé(s), ${data.purged} ligne(s) purgée(s) de la base.`
       );
       setTimeout(() => window.location.reload(), 1200);
     } catch {

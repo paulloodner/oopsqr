@@ -216,6 +216,11 @@ export function Creator({
     text,
     emoji,
     caption,
+    // L'identité de l'image, pas seulement son poids : deux images différentes
+    // peuvent faire exactement le même nombre d'octets. Sans ça, en remplacer
+    // une par une autre laissait le QR « à jour » alors qu'il pointait encore
+    // vers l'ancienne. L'URL blob est unique à chaque import.
+    image?.preview ?? "",
     image?.bytes ?? 0,
     fg,
     bg,
