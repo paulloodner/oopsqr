@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { ArrowRight, Dices, Sparkles } from "lucide-react";
 import { db } from "@/lib/db";
 import { LibraryExplorer } from "@/components/LibraryExplorer";
+import { openGraph } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +13,12 @@ export const metadata: Metadata = {
     "Blagues Wi-Fi, fausses promesses, messages provocateurs : choisis une surprise prête à cacher derrière ton QR code.",
   // Les filtres ?c=… ne créent pas de pages dupliquées.
   alternates: { canonical: "/bibliotheque" },
-  openGraph: { url: "/bibliotheque" },
+  openGraph: openGraph({
+    title: "Bibliothèque de blagues pour QR code",
+    description:
+      "Blagues Wi-Fi, fausses promesses, messages provocateurs : choisis une surprise prête à cacher derrière ton QR code.",
+    url: "/bibliotheque",
+  }),
 };
 
 export default async function LibraryPage({

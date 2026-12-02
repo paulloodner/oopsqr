@@ -5,6 +5,7 @@ import { SurpriseCard } from "@/components/SurpriseCard";
 import { MiniCreator } from "@/components/MiniCreator";
 import { AdSlot } from "@/components/AdSlot";
 import { METADATA_RETENTION_DAYS } from "@/lib/retention";
+import { openGraph } from "@/lib/seo";
 
 // Page publique mise en cache (ISR, 5 min) plutôt que SSR à chaque requête :
 // le contenu change peu, et l'hébergeur gratuit reste ainsi réactif à chaud.
@@ -12,7 +13,12 @@ export const revalidate = 300;
 
 export const metadata = {
   alternates: { canonical: "/" },
-  openGraph: { url: "/" },
+  openGraph: openGraph({
+    title: "OOPSQR — Le QR code qui cache une surprise",
+    description:
+      "Une blague, un message secret ou une image cachée derrière un QR code. Gratuit, sans compte, en 10 secondes.",
+    url: "/",
+  }),
 };
 
 const FAQ_ITEMS = [

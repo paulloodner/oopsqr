@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { buildQrSvg } from "@/lib/qr-render";
 import { categoryMeta } from "@/components/category-meta";
 import { AdSlot } from "@/components/AdSlot";
+import { openGraph, twitterCard } from "@/lib/seo";
 
 /**
  * Page dédiée à chaque surprise de la bibliothèque.
@@ -41,17 +42,13 @@ export async function generateMetadata({
     title,
     description: surprise.description,
     alternates: { canonical: `/bibliotheque/${surprise.id}` },
-    openGraph: {
-      type: "article",
+    openGraph: openGraph({
       title,
       description: surprise.description,
       url: `/bibliotheque/${surprise.id}`,
-      siteName: "OOPSQR",
-    },
-    twitter: {
-      title,
-      description: surprise.description,
-    },
+      type: "article",
+    }),
+    twitter: twitterCard({ title, description: surprise.description }),
   };
 }
 

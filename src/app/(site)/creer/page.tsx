@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { db } from "@/lib/db";
 import { Creator } from "@/components/creator/Creator";
+import { openGraph } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +12,12 @@ export const metadata: Metadata = {
     "Choisis un contenu, personnalise ton QR code et télécharge-le en PNG, SVG ou PDF. Sans inscription.",
   // Les variantes ?surprise=, ?source= et ?draft= pointent vers la page de base.
   alternates: { canonical: "/creer" },
-  openGraph: { url: "/creer" },
+  openGraph: openGraph({
+    title: "Créer un QR code surprise",
+    description:
+      "Choisis un contenu, personnalise ton QR code et télécharge-le en PNG, SVG ou PDF. Sans inscription.",
+    url: "/creer",
+  }),
 };
 
 export default async function CreatePage({

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Outfit } from "next/font/google";
 import "./globals.css";
 import { AdNotice } from "@/components/AdNotice";
+import { OG_IMAGE, OG_LOCALE, SITE_NAME } from "@/lib/seo";
 
 // Polices auto-hébergées via next/font : plus aucune requête vers Google
 // Fonts au premier affichage (vie privée + performance, pas de CSS bloquante).
@@ -44,18 +45,13 @@ export const metadata: Metadata = {
     apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
   },
   openGraph: {
-    type: "website",
-    siteName: "OOPSQR",
-    locale: "fr_FR",
-    title: "OOPSQR — Le QR code qui cache une surprise",
+    type: 'website',
+    siteName: SITE_NAME,
+    locale: OG_LOCALE,
+    title: 'OOPSQR — Le QR code qui cache une surprise',
     description:
-      "Une blague, un message secret ou une image cachée derrière un QR code. Gratuit, sans compte, en 10 secondes.",
-    images: [{ url: "/brand/logo.png", width: 800, height: 800, alt: "OOPSQR" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "OOPSQR — Le QR code qui cache une surprise",
-    description: "Crée un QR code surprise gratuitement, sans inscription.",
+      'Une blague, un message secret ou une image cachée derrière un QR code. Gratuit, sans compte, en 10 secondes.',
+    images: [OG_IMAGE],
   },
 };
 
