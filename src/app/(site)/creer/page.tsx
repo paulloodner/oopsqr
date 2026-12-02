@@ -11,6 +11,7 @@ export const metadata: Metadata = {
     "Choisis un contenu, personnalise ton QR code et télécharge-le en PNG, SVG ou PDF. Sans inscription.",
   // Les variantes ?surprise=, ?source= et ?draft= pointent vers la page de base.
   alternates: { canonical: "/creer" },
+  openGraph: { url: "/creer" },
 };
 
 export default async function CreatePage({

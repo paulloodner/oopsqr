@@ -46,6 +46,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "OOPSQR",
+    locale: "fr_FR",
     title: "OOPSQR — Le QR code qui cache une surprise",
     description:
       "Une blague, un message secret ou une image cachée derrière un QR code. Gratuit, sans compte, en 10 secondes.",

@@ -10,6 +10,11 @@ import { METADATA_RETENTION_DAYS } from "@/lib/retention";
 // le contenu change peu, et l'hébergeur gratuit reste ainsi réactif à chaud.
 export const revalidate = 300;
 
+export const metadata = {
+  alternates: { canonical: "/" },
+  openGraph: { url: "/" },
+};
+
 const FAQ_ITEMS = [
   {
     q: "Faut-il créer un compte ?",

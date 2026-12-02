@@ -172,20 +172,8 @@ export function LibraryExplorer({
           const { Icon, bg, fg, tint } = styleFor(surprise.category);
           return (
             <div key={surprise.id} className="contents">
-              <div
-                role="button"
-                tabIndex={0}
-                onClick={(event) => {
-                  triggerRef.current = event.currentTarget;
-                  setPreview(surprise);
-                }}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" || event.key === " ") {
-                    event.preventDefault();
-                    triggerRef.current = event.currentTarget;
-                    setPreview(surprise);
-                  }
-                }}
+              <Link
+                href={`/bibliotheque/${surprise.id}`}
                 className="library-card group text-left"
                 style={{ background: tint }}
               >
@@ -210,12 +198,12 @@ export function LibraryExplorer({
                   </p>
                 </div>
                 <div className="mt-3 flex items-center justify-between text-[0.7rem] font-bold">
-                  <span className="text-midnight/55">Aperçu rapide</span>
+                  <span className="text-midnight/55">Voir la blague</span>
                   <span className="inline-flex items-center gap-1 text-violet-deep">
-                    Utiliser <ArrowRight size={13} />
+                    Ouvrir <ArrowRight size={13} />
                   </span>
                 </div>
-              </div>
+              </Link>
               {index === 5 && filtered.length > 6 && (
                 <div className="sm:col-span-2 lg:col-span-3">
                   {/* Emplacement au milieu de la grille (après la 6ᵉ carte) : coupure naturelle,

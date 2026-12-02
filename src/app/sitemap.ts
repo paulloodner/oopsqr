@@ -1,31 +1,53 @@
 import type { MetadataRoute } from "next";
+import { db } from "@/lib/db";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+// Le sitemap lit la base : il est donc revalidé plutôt que figé au build, pour
+// qu'une surprise ajoutée depuis l'administration apparaisse sans rebuild.
+export const revalidate = 3600;
+
+/**
+ * Date de dernière modification RÉDACTIONNELLE des pages fixes.
+ *
+ * Elle remplace l'ancien `new Date()` qui régénérait un horodatage identique
+ *pour toutes les URL à chaque requête : un sitemap qui déclare « tout modifié
+ * maintenant », en permanence, perd sa crédibilité auprès des crawlers.
+ * À mettre à jour quand le contenu de ces pages change réellement.
+ */
+const STATIC_PAGES_UPDATED = new Date("2026-12-02T00:00:00.000Z");
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(
     /\/$/,
     ""
   );
-  const now = new Date();
-  return [
-    { url: `${base}/`, lastModified: now, changeFrequency: "weekly", priority: 1 },
-    { url: `${base}/creer`, lastModified: now, changeFrequency: "monthly", priority: 0.9 },
-    {
-      url: `${base}/bibliotheque`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: `${base}/mentions-legales`,
-      lastModified: now,
-      changeFrequency: "yearly",
-      priority: 0.3,
-    },
-    {
-      url: `${base}/confidentialite`,
-      lastModified: now,
-      changeFrequency: "yearly",
-      priority: 0.3,
-    },
-  ];
+
+  const fixed = [
+    { path: "/", priority: 1, changeFrequency: "weekly" as const },
+    { path: "/creer", priority: 0.9, changeFrequency: "monthly" as const },
+    { path: "/bibliotheque", priority: 0.8, changeFrequency: "weekly" as const },
+    { path: "/mentions-legales", priority: 0.3, changeFrequency: "yearly" as const },
+    { path: "/confidentialite", priority: 0.3, changeFrequency: "yearly" as const },
+  ].map((page) => ({
+    url: `${base}${page.path}`,
+    lastModified: STATIC_PAGES_UPDATED,
+    changeFrequency: page.changeFrequency,
+    priority: page.priority,
+  }));
+
+  // Une page par surprise : c'est la surface indexable principale du site.
+  let perSurprise: MetadataRoute.Sitemap = [];
+  try {
+    const surprises = await db.listSurprises();
+    perSurprise = surprises.map((surprise) => ({
+      url: `${base}/bibliotheque/${surprise.id}`,
+      lastModified: new Date(surprise.createdAt),
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    }));
+  } catch {
+    // Une base injoignable ne doit pas casser le sitemap : les pages fixes
+    // restent déclarées.
+  }
+
+  return [...fixed, ...perSurprise];
 }

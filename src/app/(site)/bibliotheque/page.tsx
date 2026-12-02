@@ -7,11 +7,12 @@ import { LibraryExplorer } from "@/components/LibraryExplorer";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Bibliothèque de surprises",
+  title: "Bibliothèque de blagues pour QR code",
   description:
     "Blagues Wi-Fi, fausses promesses, messages provocateurs : choisis une surprise prête à cacher derrière ton QR code.",
   // Les filtres ?c=… ne créent pas de pages dupliquées.
   alternates: { canonical: "/bibliotheque" },
+  openGraph: { url: "/bibliotheque" },
 };
 
 export default async function LibraryPage({
@@ -38,7 +39,9 @@ export default async function LibraryPage({
             <Sparkles size={13} className="mr-1 inline" />
             {surprises.length} surprises prêtes à l&apos;emploi
           </p>
-          <h1 className="mt-2 text-4xl md:text-6xl">Pioche ta mauvaise idée.</h1>
+          <h1 className="mt-2 text-4xl md:text-6xl">
+              Blagues et messages à cacher dans un QR code
+            </h1>
           <p className="mt-3 max-w-xl text-sm leading-relaxed text-midnight/55 md:text-base">
             Cherche par thème, ouvre un aperçu rapide, puis transforme la surprise
             en QR code personnalisé. Sans inscription.
