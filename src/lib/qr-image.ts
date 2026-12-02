@@ -119,3 +119,50 @@ export function describeQrImage(attempt: QrAttempt): string {
 export function qrPayloadUsage(attempt: QrAttempt, format: QrImageFormat = "webp"): number {
   return Math.round((payloadLength(attempt.bytes, format) / QR_PAYLOAD_BUDGET) * 100);
 }
+
+/**
+ * Capacités en octets du mode octet, niveau de correction L, versions 1 à 40.
+ *
+ * Cette table est la norme (ISO/IEC 18004). Elle sert de garde-fou : un
+ * payload qui dépasse la capacité de la version 40 ne tient dans AUCUN QR
+ * standard, quelle que soit la façon dont l'encodeur découpe ses segments.
+ */
+export const QR_BYTE_CAPACITIES_L = [
+  17, 32, 53, 78, 106, 134, 154, 192, 230, 271, 321, 367, 425, 458, 520, 586, 644,
+  718, 792, 858, 929, 1003, 1091, 1171, 1273, 1367, 1465, 1528, 1628, 1732, 1840,
+  1952, 2068, 2188, 2303, 2431, 2563, 2699, 2809, 2953,
+];
+
+/** Nombre maximal de modules d'un QR standard (version 40). */
+export const QR_MAX_MODULES = 177;
+
+/**
+ * Version correspondant à un nombre de modules.
+ *
+ * La norme donne 21 modules pour la version 1, puis 4 modules de plus par
+ * version : 21 + 4 × (version − 1), soit 177 modules pour la version 40 —
+ * le maximum, celui qui porte un QR de 2 953 octets.
+ *
+ * On ne PRÉDIIT PAS la version à partir de la longueur du payload : l'encodeur
+ * peut découper un même texte en segments de modes différents (numérique,
+ * alphanumérique, octet), et le nombre de modules varie alors d'un octet près.
+ * La version se lit donc sur le QR réellement produit.
+ */
+export function qrVersionFromModules(modules: number): number | null {
+  if (modules < 21 || modules > QR_MAX_MODULES) return null;
+  const version = (modules - 17) / 4;
+  return Number.isInteger(version) ? version : null;
+}
+
+/**
+ * Largeur minimale d'impression, en centimètres, pour un scan fiable.
+ *
+ * On retient 3 pixels par module : en dessous, un téléphone a du mal à lire
+ * les modules. 96 pixels par pouce, soit 2,54 cm.
+ */
+export const MIN_PIXELS_PER_MODULE = 3;
+
+export function qrMinPrintWidthCm(modules: number): number {
+  const cm = (modules * MIN_PIXELS_PER_MODULE * 2.54) / 96;
+  return Math.ceil(cm * 10) / 10;
+}

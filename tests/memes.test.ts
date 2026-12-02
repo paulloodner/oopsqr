@@ -4,7 +4,13 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 import { MEMES, memeById } from "../src/lib/memes";
-import { QR_PAYLOAD_BUDGET } from "../src/lib/qr-image";
+import {
+  QR_BYTE_CAPACITIES_L,
+  QR_MAX_MODULES,
+  QR_PAYLOAD_BUDGET,
+  qrMinPrintWidthCm,
+  qrVersionFromModules,
+} from "../src/lib/qr-image";
 
 /**
  * Cohérence des mèmes illustrés.
@@ -110,6 +116,46 @@ test("budget QR : chaque image tient dans UN symbole", async () => {
 test("recherche : par identifiant, trouvé ou null", () => {
   assert.ok(memeById("rigolade"));
   assert.equal(memeById("inexistant"), null);
+});
+
+test("QR statique : un fichier par mème, et sa taille est la bonne", async () => {
+  for (const meme of MEMES) {
+    const file = path.basename(meme.image);
+    const bytes = await readFile(path.join(DIR, file));
+    const mime = file.endsWith(".webp") ? "image/webp" : "image/png";
+    const payload = `data:${mime};base64,${bytes.toString("base64")}`;
+
+    // Le QR est un fichier statique : sans lui, la page affiche une erreur.
+    const svg = await readFile(path.join(DIR, `qr-${meme.id}.svg`), "utf8");
+    assert.ok(svg.includes("<svg"), `${meme.id} : QR statique illisible`);
+
+    // La version se lit sur le QR réellement produit : viewBox = modules +
+    // zone de silence (4 de chaque côté) + marges (6).
+    const viewBox = svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);
+    assert.ok(viewBox, `${meme.id} : viewBox introuvable dans le QR`);
+    const modules = Math.round(Number(viewBox[1])) - 14;
+    const version = qrVersionFromModules(modules);
+    assert.ok(version, `${meme.id} : nombre de modules incohérent (${modules})`);
+    assert.ok(
+      modules <= QR_MAX_MODULES,
+      `${meme.id} : ${modules} modules, au-delà du maximum standard`
+    );
+
+    // Le payload ne doit pas dépasser la capacité de la version 40 : c'est la
+    // seule garantie qu'il tient dans UN QR standard, quel que soit le
+    // découpage en segments retenu par l'encodeur.
+    assert.ok(
+      payload.length <= QR_BYTE_CAPACITIES_L[39],
+      `${meme.id} : payload ${payload.length} > capacité maximale`
+    );
+
+    // Un QR de cette densité doit être imprimé en grand : le dire, c'est
+    // promettre ce qui est réellement possible.
+    assert.ok(
+      qrMinPrintWidthCm(modules) >= 10,
+      `${meme.id} : largeur d'impression minimale incohérente`
+    );
+  }
 });
 
 test("variété : plusieurs archétypes et palettes, pas 30 fois le même", () => {

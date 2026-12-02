@@ -3,7 +3,9 @@ import Link from "next/link";
 import { OfflineDecoder } from "@/components/OfflineDecoder";
 
 export const metadata: Metadata = {
-  title: "Relire une séquence de QR hors ligne · OOPSQR",
+  // Le gabarit du layout ajoute déjà « · OOPSQR » : l'écrire ici produirait
+  // « Relire une séquence de QR hors ligne · OOPSQR · OOPSQR ».
+  title: "Relire une séquence de QR hors ligne",
   description:
     "Colle les trames scannées, l'image est déchiffrée sur ton appareil. Rien n'est envoyé.",
   robots: { index: false, follow: false },

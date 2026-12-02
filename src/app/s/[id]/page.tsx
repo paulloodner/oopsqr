@@ -27,6 +27,10 @@ export async function generateMetadata({
     title: "Une surprise t'attend 👀",
     description: "Scanne, découvre, ris. Créé avec OOPSQR.",
     robots: { index: false, follow: false },
+    // Le layout déclare un canonical « / » : sans cet annulation, la page de
+    // révélation pointerait vers la page d'accueil, ce qui est faux. Elle est
+    // noindex de toute façon, mais un canonical trompeur reste un piège.
+    alternates: { canonical: null },
   };
 }
 
@@ -113,12 +117,14 @@ export default async function RevealPage({
                 <div className="reveal-emoji" aria-hidden>
                   {creation.emoji || "🎁"}
                 </div>
-                <p
+                {/* Le texte révélé EST le titre de la page : sans H1, la page
+                    n'a aucun titre pour les lecteurs d'écran ni pour Google. */}
+                <h1
                   className="mt-4 whitespace-pre-wrap break-words font-display text-2xl font-extrabold leading-snug md:text-4xl"
                   style={{ color: "#17151F" }}
                 >
                   {creation.text}
-                </p>
+                </h1>
               </>
             ) : (
               <>
@@ -147,13 +153,15 @@ export default async function RevealPage({
                 ) : (
                   <p className="py-16 text-midnight/40">Image indisponible.</p>
                 )}
-                {creation.caption && (
-                  <p
+                {creation.caption ? (
+                  <h1
                     className="mt-4 font-display text-xl font-extrabold"
                     style={{ color: "#17151F" }}
                   >
                     {creation.caption}
-                  </p>
+                  </h1>
+                ) : (
+                  <h1 className="sr-only">Surprise révélée</h1>
                 )}
               </>
             )}

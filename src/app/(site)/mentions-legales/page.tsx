@@ -2,12 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LEGAL } from "@/lib/legal";
 import { METADATA_RETENTION_DAYS } from "@/lib/retention";
+import { openGraph, twitterCard } from "@/lib/seo";
+
+const TITLE = "Mentions légales";
+const DESCRIPTION =
+  "Informations légales relatives au service OOPSQR : éditeur, hébergeur, propriété intellectuelle, responsabilité et signalement.";
 
 export const metadata: Metadata = {
-  title: "Mentions légales",
-  description:
-    "Informations légales relatives au service OOPSQR : éditeur, hébergeur, propriété intellectuelle, responsabilité et signalement.",
+  title: TITLE,
+  description: DESCRIPTION,
   alternates: { canonical: "/mentions-legales" },
+  openGraph: openGraph({ title: TITLE, description: DESCRIPTION, url: "/mentions-legales" }),
+  twitter: twitterCard({ title: TITLE, description: DESCRIPTION }),
 };
 
 export default function LegalPage() {

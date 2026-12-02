@@ -3,11 +3,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { ArrowRight, QrCode } from "lucide-react";
-import { buildQrSvg } from "@/lib/qr-render";
+import { ArrowRight, Download, QrCode } from "lucide-react";
 import { MEMES, memeById } from "@/lib/memes";
 import { openGraph, twitterCard } from "@/lib/seo";
 import { AdSlot } from "@/components/AdSlot";
+import {
+  QR_PAYLOAD_BUDGET,
+  qrMinPrintWidthCm,
+  qrVersionFromModules,
+} from "@/lib/qr-image";
 
 /**
  * Page dédiée à un mème illustré.
@@ -16,9 +20,14 @@ import { AdSlot } from "@/components/AdSlot";
  * `data:` URL. Le fichier est déjà réglé par `scripts/tune-memes.mjs` pour
  * tenir dans le budget du QR (2 196 octets d'image) — la page ÉCHOUE
  * explicitement si ce n'est plus le cas, plutôt que de produire un QR illisible.
+ *
+ * Le QR est un FICHIER STATIQUE (`public/memes/qr-<id>.svg`), pas un SVG
+ * embarqué dans la page : un QR portant une image atteint la version 40
+ * (177 modules), dont le rendu inline pèse plus de 200 Ko de HTML. Le
+ * fichier est servi en cache, téléchargé en un clic, et la page reste légère.
  */
 
-const QR_BUDGET = 2953;
+const QR_BUDGET = QR_PAYLOAD_BUDGET;
 
 export async function generateStaticParams() {
   return MEMES.map((meme) => ({ id: meme.id }));
@@ -64,20 +73,20 @@ export default async function MemePage({
   const mime = meme.image.endsWith(".webp") ? "image/webp" : "image/png";
   const payload = `data:${mime};base64,${bytes.toString("base64")}`;
 
-  const qr =
-    payload.length <= QR_BUDGET
-      ? buildQrSvg({
-          data: payload,
-          fg: "#17151F",
-          bg: "#F7F5F0",
-          dotStyle: "square",
-          cornerStyle: "square",
-          labelTop: meme.topCaption.slice(0, 40).toUpperCase(),
-          labelBottom: meme.bottomCaption.slice(0, 40).toUpperCase(),
-          labelScale: 0.85,
-          preferredLevel: "L",
-        })
-      : null;
+  // Le QR statique existe si `scripts/generate-meme-qrs.mjs` a été lancé. La
+  // page ÉCHOUE plutôt que d'afficher un QR absent ou hors budget.
+  const qrFile = `/memes/qr-${meme.id}.svg`;
+  const qrPath = path.join(process.cwd(), "public", qrFile.replace(/^\//, ""));
+  const qrSvg = await readFile(qrPath, "utf8").catch(() => null);
+
+  // Version et largeur minimale d'impression : lues sur le QR RÉELLEMENT
+  // produit (son viewBox), jamais devinées — l'encodeur peut découper le
+  // payload en segments et le nombre de modules varie alors d'un cran.
+  const viewBox = qrSvg?.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);
+  // 4 modules de zone de silence de chaque côté + 6 modules de marge.
+  const modules = viewBox ? Math.round(Number(viewBox[1])) - 14 : 0;
+  const version = qrVersionFromModules(modules);
+  const minWidthCm = qrMinPrintWidthCm(modules);
 
   const others = MEMES.filter((item) => item.id !== meme.id);
 
@@ -123,19 +132,41 @@ export default async function MemePage({
 
         <section className="mt-8 rounded-3xl border border-midnight/10 bg-white p-6">
           <h2 className="text-xl">Le QR de ce mème</h2>
-          {qr ? (
+          {qrSvg && payload.length <= QR_BUDGET ? (
             <>
-              <div className="qr-svg mx-auto mt-4 max-w-[260px]" dangerouslySetInnerHTML={{ __html: qr.svg }} />
+              <div className="qr-svg mx-auto mt-4 max-w-[320px]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={qrFile}
+                  alt={`QR code contenant l'illustration « ${meme.title} »`}
+                  width={viewBox ? Math.round(Number(viewBox[1])) : 191}
+                  height={viewBox ? Math.round(Number(viewBox[2])) : 204}
+                  className="h-auto w-full"
+                />
+              </div>
               <p className="mt-3 text-xs text-midnight/50">
                 Un seul QR standard · {bytes.length} octets d&apos;image ·{" "}
-                {payload.length} / {QR_BUDGET} caractères. Scannable hors ligne avec
-                une application qui affiche les images.
+                {payload.length} / {QR_BUDGET} caractères. Version {version} (
+                {modules} modules) : pour être scanné, il faut l&apos;imprimer ou
+                l&apos;afficher sur au moins <strong>{minWidthCm} cm</strong> de large.
+                Un téléphone ne peut pas le lire dans un aperçu à l&apos;écran.
               </p>
+              <div className="mt-4 flex flex-wrap gap-3">
+                <a href={qrFile} download={`qr-meme-${meme.id}.svg`} className="btn btn-secondary btn-sm">
+                  <Download size={14} />
+                  Télécharger le QR (SVG)
+                </a>
+                <Link href={`/creer?meme=${meme.id}`} className="btn btn-primary btn-sm">
+                  <QrCode size={14} />
+                  L&apos;utiliser dans le créateur
+                </Link>
+              </div>
             </>
           ) : (
             <p className="mt-3 text-sm text-rose" role="alert">
-              Cette image dépasse le budget d&apos;un QR unique ({payload.length} /
-              {QR_BUDGET}). Relance <code>node scripts/tune-memes.mjs</code>.
+              {payload.length > QR_BUDGET
+                ? `Cette image dépasse le budget d'un QR unique (${payload.length} / ${QR_BUDGET}). Relance node scripts/tune-memes.mjs.`
+                : "Le QR de ce mème n'est pas encore généré. Relance node scripts/generate-meme-qrs.mjs."}
             </p>
           )}
         </section>
@@ -165,7 +196,15 @@ export default async function MemePage({
                     className="flex items-center gap-3 rounded-2xl border border-midnight/10 bg-white p-3 transition hover:border-lime"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={item.image} alt="" width={48} height={48} className="h-12 w-12 rounded-xl" />
+                    <img
+                      src={item.image}
+                      alt=""
+                      width={48}
+                      height={48}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-12 w-12 rounded-xl"
+                    />
                     <span className="min-w-0">
                       <strong className="block truncate text-sm">{item.title}</strong>
                       <small className="text-xs text-midnight/45">{item.ton}</small>

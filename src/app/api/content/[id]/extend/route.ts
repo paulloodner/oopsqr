@@ -1,7 +1,11 @@
 import { db } from "@/lib/db";
 import {
+  BASE_RETENTION_DAYS,
+  EXTENSION_DAYS,
   MAX_EXTENSIONS,
   MAX_RETENTION_DAYS,
+  canExtend,
+  extensionsUsed,
   retentionAfterExtension,
 } from "@/lib/retention";
 import { hasSameOrigin, rateKey } from "@/lib/request";
@@ -48,30 +52,31 @@ export async function POST(
     0,
     Math.ceil((new Date(creation.expiresAt).getTime() - Date.now()) / 86_400_000)
   );
-  const extensions = Math.max(
-    0,
-    Math.min(
-      MAX_EXTENSIONS,
-      Math.floor((daysLeft - 14) / (MAX_RETENTION_DAYS - 14) + 0.001)
-    )
-  );
 
-  if (extensions >= MAX_EXTENSIONS) {
+  if (!canExtend(daysLeft)) {
     return NextResponse.json(
       { ok: false, error: "deja_prolonge", message: "Ce QR est déjà à 30 jours." },
       { status: 409 }
     );
   }
 
-  const target = retentionAfterExtension(extensions + 1);
-  const added = await db.extendCreation(id, target - 14);
-  if (added === 0) {
-    return NextResponse.json({ ok: false, error: "echec" }, { status: 500 });
+  const target = retentionAfterExtension(extensionsUsed(daysLeft) + 1);
+  const expiresAt = await db.extendCreation(id, EXTENSION_DAYS);
+  if (!expiresAt) {
+    // La garde SQL a refusé : une autre requête a déjà prolongé cette
+    // création entre notre lecture et notre écriture.
+    return NextResponse.json(
+      { ok: false, error: "deja_prolonge", message: "Ce QR est déjà à 30 jours." },
+      { status: 409 }
+    );
   }
 
   return NextResponse.json({
     ok: true,
-    expiresAt: new Date(Date.now() + target * 86_400_000).toISOString(),
+    expiresAt,
     daysLeft: target,
+    baseDays: BASE_RETENTION_DAYS,
+    maxDays: MAX_RETENTION_DAYS,
+    extensions: MAX_EXTENSIONS,
   });
 }

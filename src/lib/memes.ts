@@ -2,7 +2,8 @@
  * Registre des mèmes illustrés — GÉNÉRÉ, ne pas éditer à la main.
  *
  * Source : scripts/meme-list.mjs (légendes) + scripts/meme-defs.mjs (dessin).
- * Régénérer : node scripts/generate-memes.mjs && node scripts/tune-memes.mjs && node scripts/generate-memes.mjs --registry
+ * Régénérer : npm run memes
+ * (generate-memes → tune-memes → generate-meme-qrs → registre)
  *
  * Pourquoi un registre statique et pas des lignes en base : les images vivent
  * déjà dans `public/memes/` (fichiers versionnés, servis directement), et un
@@ -10,7 +11,9 @@
  * supplémentaire et une migration pour des champs qui ne changent jamais.
  *
  * Chaque image est réglée par `scripts/tune-memes.mjs` pour tenir dans UN SEUL
- * QR (budget de 2 196 octets d'image, miroir de `qr-image.ts`).
+ * QR (budget de 2 196 octets d'image, miroir de `qr-image.ts`). Le QR
+ * correspondant est produit par `scripts/generate-meme-qrs.mjs` sous forme de
+ * fichier statique `public/memes/qr-<id>.svg`.
  */
 
 export interface Meme {

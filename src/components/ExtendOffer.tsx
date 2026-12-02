@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Clock3, Loader2 } from "lucide-react";
 import { AdSlot } from "@/components/AdSlot";
-import { MAX_RETENTION_DAYS } from "@/lib/retention";
+import { AD_VIEW_SECONDS, MAX_RETENTION_DAYS } from "@/lib/retention";
 
 interface ExtendOfferProps {
   /** Identifiant de la création à prolonger. */
@@ -20,24 +20,28 @@ interface ExtendOfferProps {
  * Le compte à rebours n'est pas décoratif : c'est ce qui donne à la régie le
  * temps de vue nécessaire pour que l'impression compte. Il est affiché AVANT
  * l'appel réseau, donc l'utilisateur sait exactement ce qu'il échange.
+ *
+ * Point critique : c'est la FIN du compte à rebours qui déclenche l'appel.
+ * Un minuteur qui décompte sans rien appeler au bout donne l'illusion d'un
+ * échange sans jamais prolonger — c'était le bug de la première version.
  */
 export function ExtendOffer({ id, daysLeft, onExtended }: ExtendOfferProps) {
   const [left, setLeft] = useState(0);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState("");
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Un minuteur qui survit au démontage enverrait une requête pour une
+  // création que l'utilisateur ne voit plus.
+  useEffect(() => {
+    return () => {
+      if (timer.current) clearTimeout(timer.current);
+    };
+  }, []);
 
   const maxed = daysLeft >= MAX_RETENTION_DAYS;
   const waiting = left > 0;
-
-  if (maxed) {
-    return (
-      <p className="mt-2 flex items-center gap-1.5 text-[0.7rem] text-midnight/45">
-        <Clock3 size={13} />
-        Durée maximale atteinte ({MAX_RETENTION_DAYS} jours).
-      </p>
-    );
-  }
 
   async function extend() {
     setBusy(true);
@@ -62,6 +66,25 @@ export function ExtendOffer({ id, daysLeft, onExtended }: ExtendOfferProps) {
     }
   }
 
+  function startAdView() {
+    if (busy || waiting || done) return;
+    setError("");
+    setLeft(AD_VIEW_SECONDS);
+    timer.current = setTimeout(() => {
+      setLeft(0);
+      void extend();
+    }, AD_VIEW_SECONDS * 1000);
+  }
+
+  if (maxed) {
+    return (
+      <p className="mt-2 flex items-center gap-1.5 text-[0.7rem] text-midnight/45">
+        <Clock3 size={13} />
+        Durée maximale atteinte ({MAX_RETENTION_DAYS} jours).
+      </p>
+    );
+  }
+
   return (
     <div className="mt-2 rounded-xl border border-midnight/10 bg-white p-3">
       <div className="flex items-center justify-between gap-2">
@@ -83,20 +106,7 @@ export function ExtendOffer({ id, daysLeft, onExtended }: ExtendOfferProps) {
             type="button"
             className="btn btn-violet btn-sm shrink-0"
             disabled={busy || waiting}
-            onClick={() => {
-              // 5 secondes de vue avant l'appel : c'est ce qui fait compter
-              // l'impression auprès de la régie.
-              setLeft(5);
-              const timer = setInterval(() => {
-                setLeft((value) => {
-                  if (value <= 1) {
-                    clearInterval(timer);
-                    return 0;
-                  }
-                  return value - 1;
-                });
-              }, 1000);
-            }}
+            onClick={startAdView}
           >
             {busy ? <Loader2 size={14} className="animate-spin" /> : <Clock3 size={14} />}
             {waiting ? "Patientez" : busy ? "Envoi…" : "Voir la pub"}

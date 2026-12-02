@@ -220,12 +220,30 @@ export function buildQrSvg(input: QrInput): BuiltQr | null {
 
   const squarePath: string[] = [];
   for (let y = 0; y < size; y += 1) {
+    if (input.dotStyle === "square") {
+      // Les modules sombres contigus d'une même ligne sont fusionnés en UN
+      // rectangle. Sur un QR de 193 modules, cela divise le nombre de
+      // sous-chemins par deux (et la taille du SVG de moitié) pour un rendu
+      // rigoureusement identique : des carrés jointifs.
+      let x = 0;
+      while (x < size) {
+        if (!data[y * size + x]) {
+          x += 1;
+          continue;
+        }
+        let run = 1;
+        while (x + run < size && data[y * size + x + run]) run += 1;
+        if (!isFinderZone(x, y, size)) {
+          squarePath.push(`M${x + quiet} ${y + quiet}h${run}v1h-${run}z`);
+        }
+        x += run;
+      }
+      continue;
+    }
     for (let x = 0; x < size; x += 1) {
       if (!data[y * size + x]) continue;
       if (isFinderZone(x, y, size)) continue;
-      if (input.dotStyle === "square") {
-        squarePath.push(`M${x + quiet} ${y + quiet}h1v1h-1z`);
-      } else if (input.dotStyle === "dots") {
+      if (input.dotStyle === "dots") {
         modules.push(
           `<circle cx="${x + quiet + 0.5}" cy="${y + quiet + 0.5}" r="0.43" fill="${fg}"/>`
         );

@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { db } from "@/lib/db";
 import { GUIDES } from "@/lib/guides";
+import { MEMES } from "@/lib/memes";
 
 // Le sitemap lit la base : il est donc revalidé plutôt que figé au build, pour
 // qu'une surprise ajoutée depuis l'administration apparaisse sans rebuild.
@@ -59,5 +60,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
   }));
 
-  return [...fixed, ...perSurprise, ...guides];
+  // Pages mème : une URL par illustration. Elles sont indexables et portent
+  // un Article + BreadcrumbList, donc elles doivent être déclarées ici —
+  // sans cela, Google les découvre au hasard, via les liens, ou jamais.
+  const memes: MetadataRoute.Sitemap = MEMES.map((meme) => ({
+    url: `${base}/bibliotheque/m/${meme.id}`,
+    lastModified: STATIC_PAGES_UPDATED,
+    changeFrequency: "monthly",
+    priority: 0.6,
+  }));
+
+  return [...fixed, ...perSurprise, ...guides, ...memes];
 }

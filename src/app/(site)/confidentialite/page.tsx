@@ -2,12 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LEGAL } from "@/lib/legal";
 import { METADATA_RETENTION_DAYS } from "@/lib/retention";
+import { openGraph, twitterCard } from "@/lib/seo";
+
+const TITLE = "Confidentialité";
+const DESCRIPTION =
+  "Comment OOPSQR limite la collecte de données : pas de compte, contenus 14 jours, publicités avec consentement.";
 
 export const metadata: Metadata = {
-  title: "Confidentialité",
-  description:
-    "Comment OOPSQR limite la collecte de données : pas de compte, contenus 14 jours, publicités avec consentement.",
+  title: TITLE,
+  description: DESCRIPTION,
   alternates: { canonical: "/confidentialite" },
+  openGraph: openGraph({ title: TITLE, description: DESCRIPTION, url: "/confidentialite" }),
+  twitter: twitterCard({ title: TITLE, description: DESCRIPTION }),
 };
 
 export default function PrivacyPage() {

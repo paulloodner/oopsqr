@@ -2,10 +2,14 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import {
+  AD_VIEW_SECONDS,
   BASE_RETENTION_DAYS,
+  EXTENSION_DAYS,
   MAX_EXTENSIONS,
   MAX_RETENTION_DAYS,
   METADATA_RETENTION_DAYS,
+  canExtend,
+  extensionsUsed,
   metadataPurgeCutoff,
   retentionAfterExtension,
   totalRetentionDays,
@@ -44,4 +48,28 @@ test("cutoff de purge : 30 jours avant maintenant", () => {
   const cutoff = metadataPurgeCutoff(FIXED_NOW);
   assert.equal(FIXED_NOW - cutoff.getTime(), METADATA_RETENTION_DAYS * DAY);
   assert.ok(cutoff instanceof Date, "un Date est attendu (horodatage typé)");
+});
+
+test("extension : une création neuve peut être prolongée", () => {
+  assert.equal(extensionsUsed(14), 0);
+  assert.equal(canExtend(14), true);
+});
+
+test("extension : une création déjà à 30 jours ne peut plus l'être", () => {
+  assert.equal(extensionsUsed(30), 1);
+  assert.equal(canExtend(30), false);
+  // Au-delà du maximum, la déduction reste plafonnée.
+  assert.equal(extensionsUsed(45), MAX_EXTENSIONS);
+  assert.equal(canExtend(45), false);
+});
+
+test("extension : la durée ajoutée est de 16 jours", () => {
+  assert.equal(EXTENSION_DAYS, 16);
+  assert.equal(BASE_RETENTION_DAYS + EXTENSION_DAYS, MAX_RETENTION_DAYS);
+});
+
+test("pub d'extension : 5 secondes de vue avant l'appel", () => {
+  // La durée est celle du compte à rebours affiché à l'utilisateur ET celle
+  // du minuteur qui déclenchera réellement l'appel réseau.
+  assert.equal(AD_VIEW_SECONDS, 5);
 });

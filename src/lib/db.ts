@@ -248,15 +248,21 @@ export const db = {
    * l'état courant et l'écriture, une autre requête aurait pu modifier la
    * ligne (double clic, deux onglets). La condition `expiresAt < $2` rend
    * l'opération idempotente — un second appel ne prolonge pas davantage.
+   *
+   * Renvoie la NOUVELLE échéance réellement enregistrée : l'API la
+   * communique à l'interface, qui affiche cette date. La recalculer en
+   * JavaScript donnerait un résultat différent de quelques minutes (l'âge de
+   * la création), et l'écran mentirait sur la date d'expiration.
    */
-  async extendCreation(id: string, days: number): Promise<number> {
+  async extendCreation(id: string, days: number): Promise<string | null> {
     await ensureSchema();
     const res = await sql`
       UPDATE creations
       SET expiresAt = GREATEST(expiresAt, now()) + ${days} * INTERVAL '1 day'
       WHERE id = ${id} AND status = 'active' AND expiresAt <= ${new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString()}
       RETURNING expiresAt`;
-    return affected(res);
+    if (!Array.isArray(res) || res.length === 0) return null;
+    return iso((res[0] as { expiresAt?: unknown }).expiresAt);
   },
   async reportCreation(id: string, reason: string): Promise<boolean> {
     await ensureSchema();
