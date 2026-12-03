@@ -24,6 +24,12 @@ export interface OpenGraphInput {
   /** Chemin absolu depuis le domaine, ex. « /creer » ou « /bibliotheque/wifi-gratuit ». */
   url: string;
   type?: "website" | "article";
+  /**
+   * Image d'aperçu propre à la page. Par défaut le logo — qui donne le même
+   * partage pour 60 URL et n'invite personne à cliquer. Une page mème passe
+   * sa vignette : c'est là que l'aperçu doit vendre le contenu.
+   */
+  image?: { url: string; width: number; height: number; alt: string };
 }
 
 /** Jeu complet de balises Open Graph, identique sur toutes les pages. */
@@ -35,15 +41,15 @@ export function openGraph(input: OpenGraphInput) {
     title: input.title,
     description: input.description,
     url: input.url,
-    images: [OG_IMAGE],
+    images: [input.image ?? OG_IMAGE],
   };
 }
 
 /** Jeu complet de balises Twitter, assorti aux Open Graph. */
-export function twitterCard(input: { title: string; description: string }) {
+export function twitterCard(input: { title: string; description: string; image?: string }) {
   return {
     title: input.title,
     description: input.description,
-    images: [OG_IMAGE.url],
+    images: [input.image ?? OG_IMAGE.url],
   };
 }

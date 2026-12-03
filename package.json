@@ -8,7 +8,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test tests/*.test.*",
-    "memes": "node scripts/generate-memes.mjs && node scripts/tune-memes.mjs && node scripts/generate-meme-qrs.mjs && node scripts/generate-memes.mjs --registry"
+    "memes": "node scripts/build-photo-memes.mjs && node scripts/generate-meme-qrs.mjs && node scripts/write-meme-registry.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.1",

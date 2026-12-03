@@ -40,10 +40,10 @@ export function MemeShowcase() {
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={meme.image}
+                src={meme.thumb ?? meme.image}
                 alt={meme.description}
-                width={meme.width}
-                height={meme.height}
+                width={meme.thumbWidth ?? meme.width}
+                height={meme.thumbHeight ?? meme.height}
                 loading="lazy"
                 className="aspect-square w-full bg-white object-cover"
               />
@@ -62,8 +62,10 @@ export function MemeShowcase() {
       </ul>
 
       <p className="mt-3 text-xs leading-relaxed text-midnight/45">
-        Chaque image est compressée pour tenir dans un QR unique (2 196 octets
-        maximum) : le QR reste standard et se scanne hors ligne.
+        Chaque mème existe en deux versions : l&apos;image nette que tu
+        regardes et partages ici, et une version compressée à 2 196 octets qui
+        tient dans un QR unique — scannable hors ligne avec un téléphone
+        ordinaire.
       </p>
     </section>
   );

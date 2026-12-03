@@ -18,6 +18,7 @@ import {
   WifiOff,
 } from "lucide-react";
 import type { Surprise } from "@/lib/types";
+import { memeById } from "@/lib/memes";
 import {
   buildQrSvg,
   contrastRatio,
@@ -66,6 +67,8 @@ type DotStyle = "square" | "rounded" | "dots";
 interface CreatorProps {
   surprises: Surprise[];
   initialSurpriseId?: string;
+  /** Mème à précharger depuis la bibliothèque (`?meme=<id>`). */
+  initialMemeId?: string;
   initialSource?: "library" | "text" | "image";
   initialMode?: Mode;
   draftRequested?: boolean;
@@ -88,6 +91,7 @@ function Signature(parts: unknown[]): string {
 export function Creator({
   surprises,
   initialSurpriseId,
+  initialMemeId,
   initialSource = "library",
   initialMode = "connected",
   draftRequested = false,
@@ -189,6 +193,44 @@ export function Creator({
     const timer = setTimeout(() => setToast(""), 3200);
     return () => clearTimeout(timer);
   }, [toast]);
+
+  /**
+   * Mème préchargé depuis la bibliothèque (`/creer?meme=<id>`).
+   *
+   * On charge la VERSION QR (≤ 2 196 octets) et pas la version 1080 px :
+   * l'éditeur place l'image DANS le QR, et seule cette version y tient. Le
+   * mode hors ligne est imposé pour la même raison : en mode connecté,
+   * l'image serait hébergée et le lien à portée de main — ce n'est pas le
+   * jeu quand on part d'un mème fait pour être imprimé.
+   */
+  useEffect(() => {
+    if (!initialMemeId) return;
+    const meme = memeById(initialMemeId);
+    if (!meme) return;
+    let alive = true;
+    (async () => {
+      try {
+        const res = await fetch(meme.qrImage);
+        if (!res.ok) return;
+        const blob = await res.blob();
+        if (!alive) return;
+        const file = new File([blob], `meme-${meme.id}.jpg`, { type: blob.type || "image/jpeg" });
+        setSource("image");
+        setMode("offline");
+        await handleImageFile(file);
+        setToast(`Mème « ${meme.title} » chargé dans l'éditeur.`);
+      } catch {
+        // Un préremplissage qui échoue n'a rien à casser : l'éditeur reste
+        // utilisable, l'image se charge comme n'importe quel fichier choisi.
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+    // handleImageFile est stable au sein du composant ; le rejouer à chaque
+    // rendu n'aurait pas de sens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialMemeId]);
 
   useEffect(() => {
     if (image) {

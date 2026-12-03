@@ -28,9 +28,12 @@ const MIN_PX_PER_MODULE = 3;
 
 const results = [];
 for (const meme of MEMES) {
-  const file = path.join(process.cwd(), "public", meme.image.replace(/^\//, ""));
+  // La version « QR » n'est pas la version d'affichage : c'est celle qui
+  // tient dans le budget. Elle est produite par build-photo-memes.mjs.
+  const qrImage = meme.qrImage ?? meme.image;
+  const file = path.join(process.cwd(), "public", qrImage.replace(/^\//, ""));
   const bytes = await readFile(file);
-  const mime = meme.image.endsWith(".webp") ? "image/webp" : "image/png";
+  const mime = qrImage.endsWith(".webp") ? "image/webp" : "image/jpeg";
   const payload = `data:${mime};base64,${bytes.toString("base64")}`;
 
   if (payload.length > QR_BUDGET) {
@@ -45,8 +48,10 @@ for (const meme of MEMES) {
     bg: "#F7F5F0",
     dotStyle: "square",
     cornerStyle: "square",
-    labelTop: meme.topCaption.slice(0, 40).toUpperCase(),
-    labelBottom: meme.bottomCaption.slice(0, 40).toUpperCase(),
+    // Les légendes courtes, pas les phrases d'exposition : le QR est déjà
+    // saturé par l'image, ses bandeaux doivent rester lisibles.
+    labelTop: (meme.qrTop ?? meme.topCaption).slice(0, 40).toUpperCase(),
+    labelBottom: (meme.qrBottom ?? meme.bottomCaption).slice(0, 40).toUpperCase(),
     labelScale: 0.85,
     preferredLevel: "L",
   });
