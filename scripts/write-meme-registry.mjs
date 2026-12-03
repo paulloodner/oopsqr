@@ -2,10 +2,9 @@
  * Écrit src/lib/memes.ts depuis `scripts/photo-meme-defs.mjs` et les fichiers
  * réellement présents dans public/memes/.
  *
- * Pourquoi généré : les dimensions d'affichage déclarées dans le registre
- * doivent correspondre AU PIXEL PRÈS aux fichiers servis. Les écrire à la
- * main, c'est garantir un décalage de mise en page (CLS) le jour où l'une
- * des images est régénérée à une autre taille.
+ * Pourquoi généré : les dimensions annoncées doivent correspondre AU PIXEL PRÈS
+ * aux fichiers servis. Les écrire à la main garantit un décalage de mise en
+ * page (CLS) le jour où une image est régénérée à une autre taille.
  *
  * Usage : node scripts/write-meme-registry.mjs
  */
@@ -63,7 +62,9 @@ for (const def of PHOTO_MEMES) {
   entries.push({
     id: def.id,
     title: def.title,
-    description: def.description,
+    credit: def.credit,
+    license: def.license,
+    source: def.source,
     image: `/memes/meme-${def.id}.webp`,
     thumb: `/memes/meme-${def.id}-thumb.webp`,
     qrImage: `/memes/meme-${def.id}-qr.jpg`,
@@ -73,14 +74,6 @@ for (const def of PHOTO_MEMES) {
     thumbHeight: thumb.height,
     qrWidth: qr.width,
     qrHeight: qr.height,
-    topCaption: def.top,
-    bottomCaption: def.bottom,
-    qrTop: def.qrTop,
-    qrBottom: def.qrBottom,
-    ton: def.ton,
-    credit: def.credit,
-    license: def.license,
-    source: def.source,
   });
 }
 
@@ -89,7 +82,9 @@ const body = entries
     (e) => `  {
     id: "${e.id}",
     title: ${JSON.stringify(e.title)},
-    description: ${JSON.stringify(e.description)},
+    credit: ${JSON.stringify(e.credit)},
+    license: ${JSON.stringify(e.license)},
+    source: ${JSON.stringify(e.source)},
     image: "${e.image}",
     thumb: "${e.thumb}",
     qrImage: "${e.qrImage}",
@@ -99,42 +94,35 @@ const body = entries
     thumbHeight: ${e.thumbHeight},
     qrWidth: ${e.qrWidth},
     qrHeight: ${e.qrHeight},
-    topCaption: ${JSON.stringify(e.topCaption)},
-    bottomCaption: ${JSON.stringify(e.bottomCaption)},
-    qrTop: ${JSON.stringify(e.qrTop)},
-    qrBottom: ${JSON.stringify(e.qrBottom)},
-    ton: ${JSON.stringify(e.ton)},
-    credit: ${JSON.stringify(e.credit)},
-    license: ${JSON.stringify(e.license)},
-    source: ${JSON.stringify(e.source)},
   }`
   )
   .join(",\n");
 
 const ts = `/**
- * Registre des mèmes — GÉNÉRÉ, ne pas éditer à la main.
+ * Catalogue des photos — GÉNÉRÉ, ne pas éditer à la main.
  *
- * Source : scripts/photo-meme-defs.mjs.
- * Régénérer : npm run memes
+ * Source : scripts/photo-meme-defs.mjs. Régénérer : npm run memes
  *
- * Trois fichiers par mème, parce qu'ils n'ont PAS le même travail :
+ * Pas de légende, pas de description : chaque photo est une image BRUTE que
+ * l'utilisateur légende lui-même dans le créateur. Le titre ne décrit que le
+ * sujet — il sert de titre de page, de texte alternatif et d'aperçu social.
+ *
+ * Trois fichiers par photo, parce que les usages divergent :
  *  - \`image\` : la version d'affichage, 1080 px, la qualité d'abord ;
- *  - \`thumb\`  : la vignette de la bibliothèque, 30 images chargées sur
- *    la même page sans elles ;
- *  - \`qrImage\` : la charge utile du QR unique, 2 196 octets d'image
- *    MAXIMUM (miroir de src/lib/qr-image.ts). C'est un recadrage serré sur
- *    le visage avec un texte réduit : à ce poids, une photo complète
- *    deviendrait illisible.
- *
- * Pourquoi un registre statique et pas des lignes en base : les images
- * vivent déjà dans public/memes/ (fichiers versionnés, servis directement),
- * et un mème n'est pas un contenu utilisateur.
+ *  - \`thumb\` : la vignette de la bibliothèque, 30 images par page sans elles ;
+ *  - \`qrImage\` : la charge utile du QR unique, 2 196 octets d'image MAXIMUM
+ *    (miroir de src/lib/qr-image.ts). C'est un recadrage serré sur le sujet :
+ *    à ce poids, une photo complète deviendrait illisible.
  */
 
 export interface Meme {
   id: string;
+  /** Le sujet de la photo — sert aussi de texte alternatif. */
   title: string;
-  description: string;
+  /** Crédit de la photo source, conservé par honnêteté. */
+  credit: string;
+  license: string;
+  source: string;
   /** Version d'affichage, sous /public. */
   image: string;
   /** Vignette pour les grilles. */
@@ -147,16 +135,6 @@ export interface Meme {
   thumbHeight: number;
   qrWidth: number;
   qrHeight: number;
-  topCaption: string;
-  bottomCaption: string;
-  /** Version courte des légendes, gravée sur l'image du QR. */
-  qrTop: string;
-  qrBottom: string;
-  ton: string;
-  /** Crédit de la photo source, conservé par honnêteté. */
-  credit: string;
-  license: string;
-  source: string;
 }
 
 export const MEMES: Meme[] = [
@@ -169,4 +147,4 @@ export function memeById(id: string): Meme | null {
 `;
 
 await writeFile(REGISTRY, ts, "utf8");
-console.log(`Registre écrit : ${entries.length} mèmes → src/lib/memes.ts`);
+console.log(`Registre écrit : ${entries.length} photos → src/lib/memes.ts`);

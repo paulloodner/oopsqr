@@ -5,13 +5,15 @@ import { ArrowRight, Image as ImageIcon } from "lucide-react";
 import { MEMES } from "@/lib/memes";
 
 /**
- * Mise en avant des mèmes en tête de bibliothèque.
+ * Mise en avant des photos en tête de bibliothèque.
  *
  * Pourquoi en tête : ce sont les seuls contenus de la bibliothèque qui
- * contiennent une image. Tout le reste est du texte — et la promesse du
- * service (« une blague, un message ou une IMAGE ») n'était tenue que pour le
- * mode connecté. Un mème réglé à 2 Ko est la première image qui voyage dans un
- * simple QR standard.
+ * contiennent une image. Tout le reste est du texte — et la promesse du service
+ * (« une blague, un message ou une IMAGE ») n'était tenue que pour le mode
+ * connecté.
+ *
+ * Aucune légende n'est proposée : la photo est brute, c'est l'utilisateur qui
+ * écrit ce qu'il veut dans le créateur.
  */
 export function MemeShowcase() {
   return (
@@ -20,14 +22,14 @@ export function MemeShowcase() {
         <div>
           <p className="font-display text-xs font-extrabold uppercase tracking-[0.18em] text-violet-deep">
             <ImageIcon size={13} className="mr-1 inline" />
-            Mèmes prêts à scanner
+            Photos à légender
           </p>
           <h2 className="mt-1 text-2xl md:text-3xl">
             Des images qui tiennent dans un seul QR
           </h2>
         </div>
         <span className="text-xs font-semibold text-midnight/45">
-          {MEMES.length} mèmes · hors ligne
+          {MEMES.length} photos · hors ligne
         </span>
       </div>
 
@@ -41,7 +43,7 @@ export function MemeShowcase() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={meme.thumb ?? meme.image}
-                alt={meme.description}
+                alt={meme.title}
                 width={meme.thumbWidth ?? meme.width}
                 height={meme.thumbHeight ?? meme.height}
                 loading="lazy"
@@ -49,9 +51,6 @@ export function MemeShowcase() {
               />
               <span className="flex flex-1 flex-col p-4">
                 <strong className="text-base leading-tight">{meme.title}</strong>
-                <small className="mt-1 line-clamp-2 text-xs leading-relaxed text-midnight/50">
-                  {meme.description}
-                </small>
                 <span className="mt-3 inline-flex items-center gap-1 text-[0.7rem] font-bold text-violet-deep">
                   Voir le QR <ArrowRight size={13} />
                 </span>
@@ -62,10 +61,9 @@ export function MemeShowcase() {
       </ul>
 
       <p className="mt-3 text-xs leading-relaxed text-midnight/45">
-        Chaque mème existe en deux versions : l&apos;image nette que tu
-        regardes et partages ici, et une version compressée à 2 196 octets qui
-        tient dans un QR unique — scannable hors ligne avec un téléphone
-        ordinaire.
+        Chaque photo existe en deux versions : l&apos;image nette que tu regardes
+        et partages ici, et une version compressée à 2 196 octets qui tient dans
+        un QR unique — scannable hors ligne avec un téléphone ordinaire.
       </p>
     </section>
   );

@@ -48,11 +48,9 @@ for (const meme of MEMES) {
     bg: "#F7F5F0",
     dotStyle: "square",
     cornerStyle: "square",
-    // Les légendes courtes, pas les phrases d'exposition : le QR est déjà
-    // saturé par l'image, ses bandeaux doivent rester lisibles.
-    labelTop: (meme.qrTop ?? meme.topCaption).slice(0, 40).toUpperCase(),
-    labelBottom: (meme.qrBottom ?? meme.bottomCaption).slice(0, 40).toUpperCase(),
-    labelScale: 0.85,
+    // Aucun bandeau de légende : le catalogue ne fournit plus de texte, c'est
+    // l'utilisateur qui légende. Un QR de cette densité n'a d'ailleurs pas de
+    // place à perdre autour du symbole.
     preferredLevel: "L",
   });
 

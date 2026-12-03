@@ -1,38 +1,25 @@
 /**
- * Les mèmes PHOTO — sujet réel, en gros plan, texte incrusté dans l'image.
+ * Les photos du catalogue — sujet réel, en gros plan, SANS texte.
  *
- * Ce que les illustrations vectorielles ne pouvaient pas faire : un visage
- * vivant, en plan serré, avec une expression humaine immédiatement lisible.
- * C'est ça qui fait un mème. Le texte est DANS l'image (style Impact, blanc
- * à contour noir), pas dans un bloc HTML à côté : le fichier est
- * partageable tel quel, et c'est lui qui part dans le QR.
+ * Décision de conception : le site ne fournit plus de légende. Chaque image est
+ * une photo brute que l'utilisateur légende lui-même dans le créateur ; un texte
+ * imposé n'avait pas de sens et rendait le catalogue moins utilisable.
+ *
+ * Conséquence sur les fichiers : `scripts/build-photo-memes.mjs` ne grave plus
+ * rien sur l'image. Le nom du sujet reste, parce qu'il sert de titre de page,
+ * de texte alternatif et d'aperçu social — pas de phrase d'accroche.
  *
  * Sources : Wikimedia Commons, domaine public ou CC0 uniquement. Pas de
- * CC BY-SA : le partage à l'identique obligerait à publier chaque mème sous
- * la même licence, ce qui rendrait tout le catalogue réutilisable par
- * d'autres. Chaque source est donc soit PD, soit CC0.
+ * CC BY-SA : le partage à l'identique obligerait à publier chaque image sous la
+ * même licence, ce qui rendrait tout le catalogue réutilisable par d'autres.
  *
- * Budget : `scripts/build-photo-memes.mjs` produit trois fichiers par mème :
- *  - meme-<id>.webp       1080 px, l'affichage (la qualité d'abord)
- *  - meme-<id>-thumb.webp 400 px, les vignettes de la bibliothèque
- *  - meme-<id>-qr.jpg     ≤ 2 196 octets, la charge utile du QR unique
- *
- * La version QR est un RECADRAGE SERRÉ avec un texte plus court, pas la
- * version 1080 écrasée : à 2 196 octets, une photo entière est illisible.
- * Le mème doit survivre dans 352 px de côté.
+ * Régénérer : npm run memes
  */
 
 export const PHOTO_MEMES = [
   {
     id: "singe-demain",
-    title: "Le rappel de demain",
-    description:
-      "Un macaque sourit de toutes ses dents après avoir juré de rappeler demain. Le mensonge est écrit sur sa gueule.",
-    top: "MOI, APRÈS AVOIR DIT",
-    bottom: "« JE TE RAPPELLE DEMAIN »",
-    qrTop: "JE TE RAPPELLE",
-    qrBottom: "DEMAIN",
-    ton: "autodérision",
+    title: "Macaque qui sourit",
     credit: "Selfie du macaque",
     license: "Domaine public",
     source: "https://commons.wikimedia.org/wiki/File:Macaca_nigra_self-portrait_large.jpg",
@@ -43,14 +30,7 @@ export const PHOTO_MEMES = [
   },
   {
     id: "orang-simple",
-    title: "C'est simple, 40 minutes",
-    description:
-      "Quand on te dit que la manip est simple, et que tu en es à ta quarantième minute.",
-    top: "QUAND ON ME DIT « C'EST SIMPLE »",
-    bottom: "ÇA FAIT 40 MINUTES.",
-    qrTop: "C'EST SIMPLE",
-    qrBottom: "40 MINUTES",
-    ton: "sarcasme",
+    title: "Orang-outan pensif",
     credit: "Orang-outan, zoo de São Paulo",
     license: "CC0",
     source: "https://commons.wikimedia.org/wiki/File:Orangutan_face_in_S%C3%A3o_Paulo_Zoo.jpg",
@@ -61,14 +41,7 @@ export const PHOTO_MEMES = [
   },
   {
     id: "chat-empathique",
-    title: "Sois plus empathique",
-    description:
-      "Un chat te répond de son regard le plus fixe et le plus noir. Tu viens de faire une demande impossible.",
-    top: "MOI, QUAND ON ME DEMANDE",
-    bottom: "« SOIS PLUS EMPATHIQUE »",
-    qrTop: "EMPATHIQUE",
-    qrBottom: "NON.",
-    ton: "provocation",
+    title: "Chat au regard fixe",
     credit: "Chat, Anton Petrov",
     license: "CC0",
     source: "https://commons.wikimedia.org/wiki/File:Cat_portrait_(Unsplash).jpg",
@@ -79,14 +52,7 @@ export const PHOTO_MEMES = [
   },
   {
     id: "chien-gere",
-    title: "Je gère (non)",
-    description:
-      "Le regard qui part vers la fenêtre quand tu viens de dire « je gère » en sachant très bien que non.",
-    top: "MOI, APRÈS AVOIR DIT",
-    bottom: "« JE GÈRE »",
-    qrTop: "JE GÈRE",
-    qrBottom: "(NON)",
-    ton: "autodérision",
+    title: "Labrador de profil",
     credit: "Labrador, Dktue",
     license: "CC0",
     source: "https://commons.wikimedia.org/wiki/File:Portrait_of_a_labrador_retriever.jpg",
@@ -97,14 +63,7 @@ export const PHOTO_MEMES = [
   },
   {
     id: "chat-raison",
-    title: "Et personne ne le voit",
-    description:
-      "Menton levé, regard lointain : celui qui a raison et que personne n'écoute.",
-    top: "MOI, QUAND J'AI RAISON",
-    bottom: "ET QUE PERSONNE NE LE VOIT",
-    qrTop: "J'AI RAISON",
-    qrBottom: "VOILÀ.",
-    ton: "provocation",
+    title: "Chat sauvage, menton levé",
     credit: "Chat Savannah, Maxinjo",
     license: "CC0",
     source: "https://commons.wikimedia.org/wiki/File:F2_Savannah_Cat_(portrait).jpg",
@@ -115,14 +74,7 @@ export const PHOTO_MEMES = [
   },
   {
     id: "gorille-decu",
-    title: "Je suis déçu, pas fâché",
-    description:
-      "Un gorille te fixe, les bras croisés, et tu sais déjà que tu as raté quelque chose.",
-    top: "JE SUIS PAS EN COLÈRE",
-    bottom: "JE SUIS DÉÇU.",
-    qrTop: "DÉÇU.",
-    qrBottom: "VOILÀ.",
-    ton: "provocation",
+    title: "Gorille qui te fixe",
     credit: "Happy Gorilla",
     license: "CC0",
     source: "https://commons.wikimedia.org/wiki/File:Happy_Gorilla_(Unsplash).jpg",
@@ -133,14 +85,7 @@ export const PHOTO_MEMES = [
   },
   {
     id: "gorille-cadre",
-    title: "Celui qui est pas content",
-    description:
-      "Le regard d'un gorille qui attend que tu finisses ta phrase. Tu vas t'arrêter.",
-    top: "CONTINUE.",
-    bottom: "JE T'ÉCOUTE.",
-    qrTop: "CONTINUE.",
-    qrBottom: "J'ÉCOUTE.",
-    ton: "provocation",
+    title: "Gorille dans la roche",
     credit: "Gorilla at the Zoo",
     license: "CC0",
     source: "https://commons.wikimedia.org/wiki/File:Gorilla_at_the_Zoo_(Unsplash).jpg",
@@ -151,14 +96,7 @@ export const PHOTO_MEMES = [
   },
   {
     id: "chimpanze-parents",
-    title: "Tu vas rencontrer mes parents",
-    description:
-      "Un bébé chimpanzé bien calé dans les bras de sa mère, sans aucune envie de te rencontrer.",
-    top: "MOI, QUAND TU DIS",
-    bottom: "« ON CHERCHE UNE FAMILLE »",
-    qrTop: "UNE FAMILLE",
-    qrBottom: "POUR ÇA ?",
-    ton: "autodérision",
+    title: "Chimpanzé et son petit",
     credit: "Chimpanzee mother and child",
     license: "CC0",
     source: "https://commons.wikimedia.org/wiki/File:Chimpanzee_mother_and_child_(Unsplash).jpg",
@@ -169,14 +107,7 @@ export const PHOTO_MEMES = [
   },
   {
     id: "macaque-medite",
-    title: "Méditation, niveau zéro",
-    description:
-      "Un macaque qui a fermé les yeux pour ne pas voir le reste de la réunion.",
-    top: "MOI EN RÉUNION",
-    bottom: "QUAND ÇA DURE TROP",
-    qrTop: "TROP LONGUE",
-    qrBottom: "LA RÉUNION",
-    ton: "autodérision",
+    title: "Macaque les yeux fermés",
     credit: "Monkey Meditation",
     license: "CC0",
     source: "https://commons.wikimedia.org/wiki/File:Monkey_Meditation_(Unsplash).jpg",
@@ -187,14 +118,7 @@ export const PHOTO_MEMES = [
   },
   {
     id: "macaque-ferme",
-    title: "Je digère",
-    description:
-      "Les yeux fermés, le petit sourire intérieur. Il a compris et ça ne va pas te plaire.",
-    top: "J'AI COMPRIS",
-    bottom: "MAIS JE DIRAI RIEN",
-    qrTop: "J'AI COMPRIS",
-    qrBottom: "JE DIS RIEN",
-    ton: "sarcasme",
+    title: "Babouin de profil",
     credit: "Monkey closed eyes",
     license: "CC0",
     source: "https://commons.wikimedia.org/wiki/File:Monkey_closed_eyes_(Unsplash).jpg",
@@ -205,14 +129,7 @@ export const PHOTO_MEMES = [
   },
   {
     id: "chevre-juge",
-    title: "Le regard de la chèvre",
-    description:
-      "Une chèvre de ferme te juge de tout son long visage. Silence gênant dans la grange.",
-    top: "JE TE REGARDE",
-    bottom: "ET JE SAIS.",
-    qrTop: "JE SAIS.",
-    qrBottom: "TOUT.",
-    ton: "provocation",
+    title: "Chèvre de face",
     credit: "Farm Goats",
     license: "CC0",
     source: "https://commons.wikimedia.org/wiki/File:Farm_Goats_(Unsplash).jpg",
@@ -223,14 +140,7 @@ export const PHOTO_MEMES = [
   },
   {
     id: "chevre-et-la",
-    title: "Celle de gauche",
-    description:
-      "Tête penchée, regard de côté : la chèvre qui a un avis sur ton choix de vie.",
-    top: "MOI, QUAND TU DIS",
-    bottom: "« ON PEUT EN PARLER ? »",
-    qrTop: "EN PARLER",
-    qrBottom: "ENCORE ?",
-    ton: "provocation",
+    title: "Chèvre noire et blanche",
     credit: "Black and white goat",
     license: "CC0",
     source: "https://commons.wikimedia.org/wiki/File:Black_and_white_goat_(Unsplash).jpg",
@@ -241,14 +151,7 @@ export const PHOTO_MEMES = [
   },
   {
     id: "chameau-bonjour",
-    title: "Tu m'as appelé ?",
-    description:
-      "Un chameau tourne la tête vers toi, languissant. Il a tout son temps.",
-    top: "TU M'AS APPELÉ ?",
-    bottom: "J'ARRIVE.",
-    qrTop: "J'ARRIVE",
-    qrBottom: "(PAS VRAIMENT)",
-    ton: "autodérision",
+    title: "Chameau qui se retourne",
     credit: "Hello you!",
     license: "CC0",
     source: "https://commons.wikimedia.org/wiki/File:Hello_you!_(Unsplash).jpg",
@@ -259,14 +162,7 @@ export const PHOTO_MEMES = [
   },
   {
     id: "cochon-paille",
-    title: "D'abord, dodo",
-    description:
-      "Le nez dans la paille, les paupières lourdes. Il a vu ta demande arriver.",
-    top: "J'AI UN RDV IMPORTANT",
-    bottom: "MAIS D'ABORD, DODO",
-    qrTop: "D'ABORD",
-    qrBottom: "DODO",
-    ton: "autodérision",
+    title: "Cochon dans la paille",
     credit: "Happy as a pig in",
     license: "CC0",
     source: "https://commons.wikimedia.org/wiki/File:Happy_as_a_pig_in-_(Unsplash).jpg",
@@ -277,14 +173,7 @@ export const PHOTO_MEMES = [
   },
   {
     id: "cochon-eau",
-    title: "Pas l'eau",
-    description:
-      "Un cochon qui prend son bain avec la sérénité de celui qui n'a pas lu la consigne.",
-    top: "MOI, QUAND ON ME DIT",
-    bottom: "« IL FAUT TRAVERSER L'EAU »",
-    qrTop: "PAS L'EAU",
-    qrBottom: "PAS MOI",
-    ton: "autodérision",
+    title: "Cochon au bord de l'eau",
     credit: "Otter Rock, Devils Punchbowl",
     license: "CC0",
     source: "https://commons.wikimedia.org/wiki/File:Devils_Punchbowl_State_Natural_Area,_Otter_Rock,_United_States_(Unsplash).jpg",
@@ -295,14 +184,7 @@ export const PHOTO_MEMES = [
   },
   {
     id: "suricate-reflexion",
-    title: "Réflexion approfondie",
-    description:
-      "Un suricate droit comme un piquet, en pleine réflexion. Il a 40 minutes de réunion de prévues.",
-    top: "MOI, EN RÉUNION",
-    bottom: "QUAND ÇA DURE TROP",
-    qrTop: "J'AI PAS",
-    qrBottom: "BOUGÉ",
-    ton: "absurde",
+    title: "Suricate debout",
     credit: "Meerkat looking ahead",
     license: "CC0",
     source: "https://commons.wikimedia.org/wiki/File:Meerkat_looking_ahead_(Unsplash).jpg",
@@ -313,14 +195,7 @@ export const PHOTO_MEMES = [
   },
   {
     id: "suricate-voila",
-    title: "Voilà",
-    description:
-      "Le suricate qui ajoute son grain de sel sans qu'on lui ait rien demandé.",
-    top: "MOI, QUAND ON ME COUPE",
-    bottom: "LA PAROLE",
-    qrTop: "JE PARLAIS",
-    qrBottom: "PEUT-ÊTRE",
-    ton: "provocation",
+    title: "Suricate de face",
     credit: "Alexandre debieve, meerkat",
     license: "CC0",
     source: "https://commons.wikimedia.org/wiki/File:Alexandre-debieve-meerkat.jpg",
@@ -331,14 +206,7 @@ export const PHOTO_MEMES = [
   },
   {
     id: "otarie-cri",
-    title: "Coupe-moi la parole",
-    description:
-      "Une otarie qui hurle face caméra, sans aucun respect pour le présentiel.",
-    top: "MOI, QUAND ON M'INTERROMPT",
-    bottom: "EN RÉUNION",
-    qrTop: "J'AI RIEN DIT",
-    qrBottom: "MAIS JE LE PENSE",
-    ton: "provocation",
+    title: "Otarie qui gueule",
     credit: "Seal roaring, La Jolla Cove",
     license: "CC0",
     source: "https://commons.wikimedia.org/wiki/File:Seal-roaring-la-jolla-cove_(Unsplash).jpg",
@@ -349,14 +217,7 @@ export const PHOTO_MEMES = [
   },
   {
     id: "loutre-assise",
-    title: "Je prends mon temps",
-    description:
-      "Une loutre posée, pleine de confiance, qui n'est pas pressée de te répondre.",
-    top: "JE VAIS RÉPONDRE",
-    bottom: "DANS 3 JOURS OUVRÉS",
-    qrTop: "3 JOURS",
-    qrBottom: "OUVRÉS",
-    ton: "sarcasme",
+    title: "Loutre assise",
     credit: "Fabulous otter on rocks",
     license: "CC0",
     source: "https://commons.wikimedia.org/wiki/File:Fabulous_otter_on_rocks_(Unsplash).jpg",
@@ -367,14 +228,7 @@ export const PHOTO_MEMES = [
   },
   {
     id: "ara-rouge",
-    title: "Je m'en souviens",
-    description:
-      "Un ara rouge te regarde dans les yeux. Il se souvient de tout. Surtout de ça.",
-    top: "JE M'EN SOUVIENS.",
-    bottom: "DE TOUT.",
-    qrTop: "JE M'EN",
-    qrBottom: "SOUVIENS.",
-    ton: "humour noir",
+    title: "Ara rouge",
     credit: "Red parrot",
     license: "CC0",
     source: "https://commons.wikimedia.org/wiki/File:Red_parrot_(Unsplash).jpg",
@@ -385,14 +239,7 @@ export const PHOTO_MEMES = [
   },
   {
     id: "renard-vigilant",
-    title: "Je vois tout",
-    description:
-      "Un renard tourné vers l'horizon, alerte. Il repère ton excuse à trois kilomètres.",
-    top: "JE TE VOIS ARRIVER",
-    bottom: "AVEC TON EXCUSE.",
-    qrTop: "JE VOIS",
-    qrBottom: "TON EXCUSE.",
-    ton: "provocation",
+    title: "Renard de profil",
     credit: "Watchful fox",
     license: "CC0",
     source: "https://commons.wikimedia.org/wiki/File:Watchful_fox_(Unsplash).jpg",
@@ -403,14 +250,7 @@ export const PHOTO_MEMES = [
   },
   {
     id: "raton-fouine",
-    title: "Je m'invite",
-    description:
-      "Un raton laveur planté à côté de toi, sans gêne aucune. Il rôde.",
-    top: "MOI, QUAND QUELQU'UN",
-    bottom: "« VOIT CLAIR DANS TON JEU »",
-    qrTop: "JE M'INVITE",
-    qrBottom: "SANS GÊNE",
-    ton: "provocation",
+    title: "Raton laveur de face",
     credit: "Nosy raccoon",
     license: "CC0",
     source: "https://commons.wikimedia.org/wiki/File:Nosy_raccoon_(Unsplash).jpg",
@@ -421,14 +261,7 @@ export const PHOTO_MEMES = [
   },
   {
     id: "herisson-piquant",
-    title: "Piquant",
-    description:
-      "Un hérisson adorable, et en même temps totalement piquant. Le mélange parfait.",
-    top: "JE SUIS MIGNON",
-    bottom: "MAIS JE PIQUE.",
-    qrTop: "MIGNON",
-    qrBottom: "MAIS PIQUANT",
-    ton: "autodérision",
+    title: "Hérisson dans les feuilles",
     credit: "Hedgehog, Poland",
     license: "CC0",
     source: "https://commons.wikimedia.org/wiki/File:Hedgehog,_Poland_(Unsplash).jpg",
@@ -439,14 +272,7 @@ export const PHOTO_MEMES = [
   },
   {
     id: "chat-effraye",
-    title: "Sursaut à 3 h",
-    description:
-      "Un chat qui vient d'entendre le bruit de la notification. Le lit te supplie.",
-    top: "MOI, QUAND LE MESSAGE",
-    bottom: "ARRIVE À 3 H DU MATIN",
-    qrTop: "3 H",
-    qrBottom: "DU MATIN.",
-    ton: "provocation",
+    title: "Chat aux yeux bleus",
     credit: "Startled blue-eyed cat",
     license: "CC0",
     source: "https://commons.wikimedia.org/wiki/File:Startled_blue-eyed_cat_(Unsplash).jpg",
@@ -457,14 +283,7 @@ export const PHOTO_MEMES = [
   },
   {
     id: "chat-pas-content",
-    title: "Pas aujourd'hui",
-    description:
-      "Un chat persan avec la tête de celui qui a lu ton message et prend son temps pour répondre.",
-    top: "J'AI LU.",
-    bottom: "JE RÉPONDS DANS 3 JOURS.",
-    qrTop: "J'AI LU.",
-    qrBottom: "3 JOURS.",
-    ton: "sarcasme",
+    title: "Chat persan noir",
     credit: "Grouchy Persian cat",
     license: "CC0",
     source: "https://commons.wikimedia.org/wiki/File:Grouchy_Persian_cat_(Unsplash).jpg",
@@ -475,14 +294,7 @@ export const PHOTO_MEMES = [
   },
   {
     id: "mouton-stare",
-    title: "On m'a dit d'attendre",
-    description:
-      "Un mouton te fixe de tout son museau, immobile. Il a tout son temps, lui aussi.",
-    top: "VOUS AVEZ DIT",
-    bottom: "« RIEN SANS ACCORD » ?",
-    qrTop: "« RIEN SANS",
-    qrBottom: "ACCORD » ?",
-    ton: "provocation",
+    title: "Mouton de face",
     credit: "Sheep head",
     license: "CC0",
     source: "https://commons.wikimedia.org/wiki/File:Sheep_head_(Unsplash).jpg",
@@ -493,14 +305,7 @@ export const PHOTO_MEMES = [
   },
   {
     id: "chien-cloture",
-    title: "On m'a mis dehors",
-    description:
-      "Un chien derrière une clôture en bois, qui te regarde sans ciller. C'est triste, mais hilarant.",
-    top: "MOI, APRÈS AVOIR DIT",
-    bottom: "« JE GÈRE »",
-    qrTop: "ON M'A MIS",
-    qrBottom: "DEHORS.",
-    ton: "autodérision",
+    title: "Chien derrière la clôture",
     credit: "Sheep dog and fence",
     license: "CC0",
     source: "https://commons.wikimedia.org/wiki/File:Sheep_dog_and_fence_Lipoglav_(Unsplash).jpg",
@@ -511,14 +316,7 @@ export const PHOTO_MEMES = [
   },
   {
     id: "singe-decompte",
-    title: "Il reste 5 heures",
-    description:
-      "Un singe qui compte les minutes avant la fin de journée, le regard déjà loin.",
-    top: "MOI, VENDREDI 11 H",
-    bottom: "« ENCORE 5 HEURES »",
-    qrTop: "ENCORE",
-    qrBottom: "5 HEURES",
-    ton: "autodérision",
+    title: "Singe de profil, tête levée",
     credit: "Watchful monkey",
     license: "CC0",
     source: "https://commons.wikimedia.org/wiki/File:Watchful_monkey_(Unsplash).jpg",
@@ -529,14 +327,7 @@ export const PHOTO_MEMES = [
   },
   {
     id: "siberien-crois",
-    title: "C'est pas ce que tu crois",
-    description:
-      "Un chat sibérien qui plisse les yeux en t'entendant dire que ce n'est rien.",
-    top: "« C'EST PAS CE QUE",
-    bottom: "TU CROIS »",
-    qrTop: "C'EST PAS",
-    qrBottom: "CE QUE TU CROIS",
-    ton: "sarcasme",
+    title: "Chat à poil long",
     credit: "Siberian portrait",
     license: "CC0",
     source: "https://commons.wikimedia.org/wiki/File:Siberian_portrait_(Unsplash).jpg",
@@ -547,14 +338,7 @@ export const PHOTO_MEMES = [
   },
   {
     id: "chien-tirelire",
-    title: "J'économise",
-    description:
-      "Un chiot mâche sa tirelire. Ne lui demande rien, il est occupé.",
-    top: "J'ÉCONOMISE.",
-    bottom: "NE ME DEMANDE RIEN.",
-    qrTop: "J'ÉCONOMISE",
-    qrBottom: "PAS MAINTENANT.",
-    ton: "absurde",
+    title: "Chiot et sa tirelire",
     credit: "Puppy playing with a toy",
     license: "CC0",
     source: "https://commons.wikimedia.org/wiki/File:Puppy_playing_with_a_toy_(Unsplash).jpg",
@@ -564,9 +348,3 @@ export const PHOTO_MEMES = [
     qrCrop: { x: 0.45, y: 0.5, zoom: 1.5 },
   },
 ];
-
-/** URL de secours si le fichier source local manque (data/ est ignoré par git). */
-export function photoSrcUrl(def) {
-  const name = encodeURIComponent(def.src);
-  return `https://upload.wikimedia.org/wikipedia/commons/${name}`;
-}

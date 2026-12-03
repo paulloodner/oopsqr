@@ -13,12 +13,12 @@ import {
 } from "../src/lib/qr-image";
 
 /**
- * Cohérence des mèmes photo.
+ * Cohérence du catalogue de photos.
  *
- * Ces tests protègent LA promesse faite à l'utilisateur : chaque mème de la
- * bibliothèque doit tenir dans UN SEUL QR standard, et le QR doit exister.
- * Sans eux, une image oubliée ou mal réglée produirait une page dont le QR
- * est HS — et personne ne le remarquerait avant qu'un visiteur ne le signale.
+ * Ces tests protègent LA promesse faite à l'utilisateur : chaque photo du
+ * catalogue doit tenir dans UN SEUL QR standard, et le QR doit exister. Sans
+ * eux, une image oubliée ou mal réglée produirait une page dont le QR est HS —
+ * et personne ne le remarquerait avant qu'un visiteur ne le signale.
  */
 
 const DIR = path.join(process.cwd(), "public", "memes");
@@ -41,8 +41,8 @@ async function realSize(file: string): Promise<{ width: number; height: number }
   return { width: (bytes.readUIntLE(24, 3) & 0xffffff) + 1, height: (bytes.readUIntLE(27, 3) & 0xffffff) + 1 };
 }
 
-test("inventaire : 30 mèmes, identifiants uniques et stables", () => {
-  assert.equal(MEMES.length, 30, "la bibliothèque doit proposer 30 mèmes");
+test("inventaire : 30 photos, identifiants uniques et stables", () => {
+  assert.equal(MEMES.length, 30, "le catalogue doit proposer 30 photos");
   const ids = MEMES.map((m) => m.id);
   assert.equal(new Set(ids).size, ids.length, "identifiants dupliqués");
   for (const id of ids) {
@@ -52,8 +52,8 @@ test("inventaire : 30 mèmes, identifiants uniques et stables", () => {
 
 test("licences : aucune source sous droit d'auteur, crédit conservé", () => {
   for (const meme of MEMES) {
-    // CC BY-SA est refusé : le partage à l'identique obligerait à publier
-    // chaque mème sous la même licence, donc à la rendre réutilisable.
+    // CC BY-SA est refusé : le partage à l'identique obligerait à publier chaque
+    // photo sous la même licence, donc à la rendre réutilisable.
     assert.ok(
       /domaine public|public domain|cc0/i.test(meme.license),
       `${meme.id} : licence « ${meme.license} » non conforme (PD ou CC0 seulement)`
@@ -63,32 +63,28 @@ test("licences : aucune source sous droit d'auteur, crédit conservé", () => {
   }
 });
 
-test("légendes : présentes, courtes, jamais vulgaires", () => {
+test("titres : ils décrivent le sujet, ils ne racontent pas une blague", () => {
   for (const meme of MEMES) {
-    assert.ok(meme.topCaption.length > 0, `${meme.id} : légende haute manquante`);
-    assert.ok(meme.bottomCaption.length > 0, `${meme.id} : légende basse manquante`);
-    // Au-delà de 40 caractères, la légende ne tient plus sur l'image.
-    assert.ok(
-      meme.topCaption.length <= 40,
-      `${meme.id} : légende haute de ${meme.topCaption.length} caractères`
-    );
-    assert.ok(
-      meme.bottomCaption.length <= 40,
-      `${meme.id} : légende basse de ${meme.bottomCaption.length} caractères`
-    );
-    // La version QR est encore plus courte : c'est elle qui s'écrase.
-    assert.ok(
-      meme.qrTop.length <= 20,
-      `${meme.id} : version QR haute de ${meme.qrTop.length} caractères`
-    );
-    assert.ok(
-      meme.qrBottom.length <= 20,
-      `${meme.id} : version QR basse de ${meme.qrBottom.length} caractères`
-    );
+    assert.ok(meme.title.length > 2, `${meme.id} : titre trop court`);
+    // Un titre-sujet est court : au-delà, c'est une phrase d'accroche.
+    assert.ok(meme.title.length <= 40, `${meme.id} : titre de ${meme.title.length} caractères`);
+    // Pas de ponctuation de légende : le catalogue ne fournit plus de texte.
+    assert.ok(!/[«»!?]/.test(meme.title), `${meme.id} : titre en forme de légende (« ${meme.title} »)`);
+  }
+  const titles = new Set(MEMES.map((m) => m.title));
+  assert.equal(titles.size, MEMES.length, "deux photos portent le même titre");
+});
+
+test("aucun champ de légende ne traîne", async () => {
+  // Le catalogue ne fournit plus de texte : si l'un de ces champs revient, c'est
+  // une régression de conception, pas un simple oubli.
+  const source = await readFile(path.join(process.cwd(), "src", "lib", "memes.ts"), "utf8");
+  for (const champ of ["topCaption", "bottomCaption", "qrTop", "qrBottom", "ton:"]) {
+    assert.ok(!source.includes(`    ${champ}`), `champ « ${champ} » réapparu dans le registre`);
   }
 });
 
-test("fichiers : image, vignette et version QR, tous présents", async () => {
+test("fichiers : photo, vignette et version QR, tous présents", async () => {
   for (const meme of MEMES) {
     const image = await readFile(path.join(DIR, path.basename(meme.image)));
     assert.ok(image.length > 0, `${meme.id} : image vide`);
@@ -133,7 +129,7 @@ test("recherche : par identifiant, trouvé ou null", () => {
   assert.equal(memeById("inexistant"), null);
 });
 
-test("QR statique : un fichier par mème, et sa taille est la bonne", async () => {
+test("QR statique : un fichier par photo, et sa taille est la bonne", async () => {
   for (const meme of MEMES) {
     const bytes = await readFile(path.join(DIR, path.basename(meme.qrImage)));
     const mime = meme.qrImage.endsWith(".webp") ? "image/webp" : "image/jpeg";
@@ -168,13 +164,15 @@ test("QR statique : un fichier par mème, et sa taille est la bonne", async () =
       qrMinPrintWidthCm(modules) >= 10,
       `${meme.id} : largeur d'impression minimale incohérente`
     );
+
+    // Le QR n'a plus de bandeau de légende : rien n'est écrit autour du symbole.
+    assert.ok(!/<text/.test(svg), `${meme.id} : un texte traîne encore autour du QR`);
   }
 });
 
 test("variété : 30 images et 30 sujets distincts", () => {
-  // Deux mèmes ne doivent pas partager la même photo.
   const images = new Set(MEMES.map((m) => m.image));
   assert.equal(images.size, MEMES.length, "images réutilisées");
-  const tons = new Set(MEMES.map((m) => m.ton));
-  assert.ok(tons.size >= 5, `trop peu de tons distincts : ${tons.size}`);
+  const sources = new Set(MEMES.map((m) => m.source));
+  assert.ok(sources.size >= 25, `trop peu de sources distinctes : ${sources.size}`);
 });
