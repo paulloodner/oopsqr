@@ -7,7 +7,7 @@ export function SiteHeader() {
       <div className="site-header__inner">
         <Link href="/" className="brand" aria-label="OOPSQR, accueil">
           <img
-            src="/brand/icon-192.png"
+            src="/brand/icon-96.png"
             alt=""
             width={32}
             height={32}

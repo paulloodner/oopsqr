@@ -8,7 +8,7 @@ export function SiteFooter() {
         <div className="sm:col-span-2">
           <Link href="/" className="inline-flex items-center gap-2">
             <img
-              src="/brand/icon-192.png"
+              src="/brand/icon-96.png"
               alt=""
               width={36}
               height={36}

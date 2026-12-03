@@ -6,7 +6,7 @@ import { openGraph, twitterCard } from "@/lib/seo";
 
 const TITLE = "Confidentialité";
 const DESCRIPTION =
-  "Comment OOPSQR limite la collecte de données : pas de compte, contenus 14 jours, publicités avec consentement.";
+  "Comment OOPSQR limite la collecte de données : pas de compte, contenus effacés à 14 jours, publicité chargée au premier affichage.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -71,12 +71,14 @@ export default function PrivacyPage() {
             et OOPSQR ne transmet aucune information personnelle à la régie.
           </p>
           <p className="mt-2">
-            Le fournisseur publicitaire (Adsterra) peut cependant déposer ses
-            propres cookies ou identifiants pour mesurer et cibler les annonces.
-            Ces données sont sous sa responsabilité : tu peux les limiter depuis
-            les réglages de confidentialité de ton navigateur ou un bloqueur de
-            publicités. Aucune pub n&apos;apparaît avant la révélation et aucune
-            fenêtre intrusive n&apos;est utilisée.
+            <strong>Le script publicitaire est chargé dès l&apos;affichage de la
+            page</strong>, sans écran de consentement préalable. Le fournisseur
+            publicitaire (Monetag) peut donc déposer ses propres cookies ou
+            identifiants pour mesurer et cibler les annonces, comme tout réseau
+            publicitaire. Ces données sont sous sa responsabilité : tu peux les
+            limiter depuis les réglages de confidentialité de ton navigateur ou un
+            bloqueur de publicités. Aucune pub n&apos;apparaît avant la révélation
+            et aucune fenêtre intrusive n&apos;est utilisée.
           </p>
         </section>
 
@@ -93,12 +95,11 @@ export default function PrivacyPage() {
         <section>
           <h2 className="text-xl text-midnight">Hébergement, base de données et régie</h2>
           <p className="mt-2">
-            Le service s&apos;appuie sur des prestataires techniques situés
-            hors de l&apos;Union européenne (États-Unis, et Jamaica pour la
-            régie publicitaire), ce qui peut impliquer un transfert de données
-            hors UE. Les polices Google Fonts sont chargées au premier affichage,
-            avant tout choix publicitaire ; les autres services tiers publicitaires
-            ne sont contactés qu&apos;après acceptation :
+            Le service s&apos;appuie sur des prestataires techniques situés hors
+            de l&apos;Union européenne (États-Unis, et la régie publicitaire dont
+            l&apos;entité n&apos;est pas publiée), ce qui peut impliquer un
+            transfert de données hors UE. Le script publicitaire est contacté
+            dès le premier affichage de la page, sans consentement préalable :
           </p>
           <ul className="mt-2 list-disc space-y-1 pl-5">
             {LEGAL.partners.map((partner) => (
@@ -114,9 +115,8 @@ export default function PrivacyPage() {
           <p className="mt-2">
             OOPSQR ne transmet aucune donnée personnelle à la régie publicitaire :
             le partenaire dépose lui-même ses propres cookies dans votre
-            navigateur, et uniquement après votre acceptation. Les contenus
-            connectés ne sont visibles que par les personnes disposant du lien
-            correspondant.
+            navigateur, au chargement de la page. Les contenus connectés ne sont
+            visibles que par les personnes disposant du lien correspondant.
           </p>
         </section>
 

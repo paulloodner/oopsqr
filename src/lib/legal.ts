@@ -6,7 +6,7 @@
  *
  * - Éditeur : personne physique NOMMÉE, non anonyme (art. 1-1 LCEN). Le service
  *   est GRATUIT pour les utilisateurs et financé par la publicité (régie
- *   Adsterra, bannières natives affichées après le contenu). Nom, email,
+ *   Monetag, bannières natives affichées après le contenu). Nom, email,
  *   WhatsApp et pays de résidence sont publiés ; directeur de publication =
  *   éditeur.
  * - Hébergeur : OBLIGATOIREMENT publié (nom/dénomination + adresse, art. 1-1).
@@ -81,11 +81,15 @@ export const LEGAL = {
       website: "https://fonts.google.com/",
     },
     {
-      id: "adsterra",
-      role: "Régie publicitaire (bannières natives, financement du service gratuit)",
-      name: "Adsterra (KeepSolid)",
-      address: "Brink House, 1 Customs Street, Kingston, Jamaica",
-      website: "https://www.adsterra.com/",
+      id: "monetag",
+      role:
+        "Régie publicitaire (bannières natives, financement du service gratuit). " +
+        "Domaines réellement contactés : nap5k.com (script), bauval.org et " +
+        "cdn.storageimagedisplay.com (créations).",
+      name: "Monetag",
+      address:
+        "Entité non publiée sur le site de la régie ; cookies déposés par elle-même dans le navigateur",
+      website: "https://monetag.com/",
     },
   ] as Array<{
     id: string;

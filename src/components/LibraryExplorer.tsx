@@ -161,6 +161,11 @@ export function LibraryExplorer({
         </div>
       </div>
 
+      {/* Titre de section, masqué visuellement : sans lui, les titres des cartes
+          (h3) suivaient directement le h1, ce qui faisait sauter un niveau dans
+          la hiérarchie (échec `heading-order`). */}
+      <h2 className="sr-only">Blagues prêtes à scanner</h2>
+
       <p className="mt-4 text-xs font-semibold text-midnight/55">
         {filtered.length} surprise{filtered.length > 1 ? "s" : ""}
         {category ? ` dans « ${category} »` : ""}

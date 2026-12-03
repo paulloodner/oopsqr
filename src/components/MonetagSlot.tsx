@@ -32,6 +32,28 @@ export function MonetagSlot({
     document.head.appendChild(s);
   }, [zone]);
 
+  /**
+   * La régie enveloppe chaque création dans un `<a href="//">` sans texte : les
+   * lecteurs d'écran annoncent alors un lien vide (échec `link-name`). On lui
+   * donne un nom SANS toucher à la cible du clic ni au href — corriger le href
+   * lui-même empêcherait la monétisation de fonctionner.
+   */
+  useEffect(() => {
+    const nommer = () => {
+      document.querySelectorAll('a[href="//"]:not([aria-label])').forEach((a) => {
+        a.setAttribute("aria-label", "Publicité");
+      });
+    };
+    nommer();
+    const obs = new MutationObserver(nommer);
+    obs.observe(document.body, { childList: true, subtree: true });
+    const stop = window.setTimeout(() => obs.disconnect(), 20000);
+    return () => {
+      obs.disconnect();
+      window.clearTimeout(stop);
+    };
+  }, [zone]);
+
   return (
     <aside
       className={`ad-slot ${className}`}

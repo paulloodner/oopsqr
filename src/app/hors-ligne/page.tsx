@@ -17,7 +17,7 @@ export default function OfflineDecoderPage() {
       <div className="mx-auto w-full max-w-2xl">
         <Link href="/" className="brand text-xl" aria-label="OOPSQR">
           <img
-            src="/brand/icon-192.png"
+            src="/brand/icon-96.png"
             alt=""
             width={30}
             height={30}

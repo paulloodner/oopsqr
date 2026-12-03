@@ -1075,8 +1075,11 @@ export function Creator({
 
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="field-label">Taille du texte</label>
+              <label className="field-label" htmlFor="label-scale">
+                Taille du texte
+              </label>
               <input
+                id="label-scale"
                 type="range"
                 min={0.7}
                 max={1.3}
@@ -1086,7 +1089,9 @@ export function Creator({
                   setLabelScale(Number(e.target.value));
                   setActiveTheme("");
                 }}
-                className="w-full accent-violet"
+                // 24 px de haut : en dessous, la cible tactile est trop petite
+                // pour être atteinte au doigt (WCAG 2.5.8).
+                className="mt-2 h-6 w-full accent-violet"
               />
             </div>
             <div>

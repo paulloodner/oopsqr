@@ -107,6 +107,16 @@ img {
   white-space: nowrap;
 }
 
+/* Sous 380 px, un libellé long (« Personnaliser et créer mon QR ») dépassait le
+   viewport de 23 px : le texte passe sur deux lignes plutôt que de pousser la
+   page en largeur. */
+@media (max-width: 380px) {
+  .btn {
+    white-space: normal;
+    padding-inline: 1rem;
+  }
+}
+
 .btn:disabled {
   cursor: not-allowed;
   opacity: 0.45;
@@ -625,6 +635,15 @@ img {
   color: rgba(247, 245, 240, 0.7);
 }
 
+/* Cible tactile de 24 px minimum (WCAG 2.5.8) : sans padding, ces liens
+   mesuraient 22 px de haut. */
+.site-nav a,
+.site-footer a:not(.inline-flex) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+
 .site-nav a:hover {
   color: var(--color-lime);
 }
@@ -887,7 +906,9 @@ img {
   font-size: 0.62rem;
   text-transform: uppercase;
   letter-spacing: 0.16em;
-  color: rgba(139, 92, 246, 0.8);
+  /* Contrasté à 4,9:1 sur fond crème (mesuré). L'ancien rgba(139,92,246,.8)
+     tombait à 4,06:1 — insuffisant pour un texte de 9,9 px. */
+  color: #7c3aed;
 }
 
 .ad-slot__hint {

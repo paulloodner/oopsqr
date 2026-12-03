@@ -93,7 +93,7 @@ export default async function RevealPage({
           style={{ color: fg }}
           aria-label="OOPSQR"
         >
-          <img src="/brand/icon-192.png" alt="" width={30} height={30} className="h-[30px] w-[30px] rounded-md" />
+          <img src="/brand/icon-96.png" alt="" width={30} height={30} className="h-[30px] w-[30px] rounded-md" />
           <span>
             OOPS<span style={{ color: "#5B21B6" }}>QR</span>
           </span>

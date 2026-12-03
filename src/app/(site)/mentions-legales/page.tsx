@@ -37,7 +37,7 @@ export default function LegalPage() {
             <strong>{LEGAL.editor.name}</strong>, personne physique établie au{" "}
             <strong>{LEGAL.editor.domicile}</strong>. Le service est gratuit pour
             les utilisateurs et financé par des emplacements publicitaires soumis
-            à consentement (régie Adsterra). L&apos;identification de l&apos;éditeur
+            par la publicité (régie Monetag). L&apos;identification de l&apos;éditeur
             est publiée conformément à la loi n° 2004-575 du 21 juin 2004 pour la
             confiance dans l&apos;économie numérique (LCEN), article 1-1, dans sa
             rédaction issue de la loi n° 2024-449 du 21 mai 2024.
