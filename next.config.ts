@@ -15,13 +15,16 @@ const nextConfig: NextConfig = {
     // (script bauval.org + frames publicitaires). Tout le reste est bloqué :
     // object-src 'none', frame-ancestors 'self', base-uri/form-action 'self'.
     // La bannière native est re-vérifiée après chaque déploiement.
+    // 'unsafe-eval' n'est requis que par le mode dev de Next.js : il est
+    // exclu de la CSP de production.
+    const isDev = process.env.NODE_ENV !== "production";
     const csp = [
       "default-src 'self'",
       "base-uri 'self'",
       "form-action 'self'",
       "frame-ancestors 'self'",
       "object-src 'none'",
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://bauval.org https://*.adsterra.com https://pagead2.googlesyndication.com https://*.highperformanceformat.com https://*.pubads.live https://nap5k.com",
+      `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://bauval.org https://*.adsterra.com https://pagead2.googlesyndication.com https://*.highperformanceformat.com https://*.pubads.live https://nap5k.com`,
       "style-src 'self' 'unsafe-inline' https:",
       "img-src 'self' data: blob: https:",
       "font-src 'self' data:",

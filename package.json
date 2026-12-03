@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "node scripts/next.cjs dev",
     "build": "node scripts/next.cjs build",
-    "start": "next start",
+    "start": "node scripts/next.cjs start",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test tests/*.test.*",
     "memes": "node scripts/build-photo-memes.mjs && node scripts/generate-meme-qrs.mjs && node scripts/write-meme-registry.mjs"
@@ -25,7 +25,6 @@
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19.2.7",
     "@types/react-dom": "^19.2.3",
-    "playwright-core": "^1.65.1",
     "sharp": "^0.35.5",
     "tailwindcss": "^4.1.18",
     "tsx": "^4.23.15",

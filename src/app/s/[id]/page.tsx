@@ -76,7 +76,7 @@ export default async function RevealPage({
     headers: new Headers(await headers()),
   });
   const counted = await db.checkRateLimit(rateKey(viewRequest, "view"), 300, 60 * 60 * 1000);
-  if (counted) await db.incrementView(creation.id);
+  if (counted.allowed) await db.incrementView(creation.id);
 
   const fg = safeColor(creation.fg, "#17151F");
   const bg = safeColor(creation.bg, "#F7F5F0");
@@ -168,7 +168,7 @@ export default async function RevealPage({
           </div>
 
           <p className="mt-4 text-center text-xs" style={{ color: `${fg}80` }}>
-            Scanné {counted ? creation.views + 1 : creation.views} fois · disparaît le{" "}
+            Scanné {counted.allowed ? creation.views + 1 : creation.views} fois · disparaît le{" "}
             {new Intl.DateTimeFormat("fr-FR", {
               day: "numeric",
               month: "long",

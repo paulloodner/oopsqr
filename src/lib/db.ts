@@ -385,19 +385,19 @@ export const db = {
     await ensureSchema();
     const totals = (await sql`
       SELECT
-        COUNT(*)::int AS total,
-        SUM(CASE WHEN status = 'active' THEN 1 ELSE 0 END)::int AS active,
-        SUM(views)::int AS scans,
-        SUM(downloads)::int AS downloads,
-        SUM(CASE WHEN reportedAt IS NOT NULL THEN 1 ELSE 0 END)::int AS reports
+        COUNT(*)::bigint AS total,
+        SUM(CASE WHEN status = 'active' THEN 1 ELSE 0 END)::bigint AS active,
+        COALESCE(SUM(views), 0)::bigint AS scans,
+        COALESCE(SUM(downloads), 0)::bigint AS downloads,
+        SUM(CASE WHEN reportedAt IS NOT NULL THEN 1 ELSE 0 END)::bigint AS reports
       FROM creations`) as any[];
     const t = totals[0];
     return {
-      totalCreations: t.total ?? 0,
-      activeCreations: t.active ?? 0,
-      totalScans: t.scans ?? 0,
-      totalDownloads: t.downloads ?? 0,
-      reports: t.reports ?? 0,
+      totalCreations: Number(t.total ?? 0),
+      activeCreations: Number(t.active ?? 0),
+      totalScans: Number(t.scans ?? 0),
+      totalDownloads: Number(t.downloads ?? 0),
+      reports: Number(t.reports ?? 0),
       storageBytes: await this.storageBytes(),
     };
   },
@@ -406,16 +406,17 @@ export const db = {
   async checkRateLimit(key: string, max: number, windowMs: number): Promise<{ allowed: boolean; remaining: number }> {
     await ensureSchema();
     const now = Date.now();
-    const rows = (await sql`SELECT count, resetAt FROM rate_limits WHERE key = ${key}`) as any[];
-    const row = rows[0];
-    if (!row || Number(row.resetat ?? row.resetAt) < now) {
-      await sql`
-        INSERT INTO rate_limits (key, count, resetAt) VALUES (${key}, 1, ${now + windowMs})
-        ON CONFLICT (key) DO UPDATE SET count = 1, resetAt = EXCLUDED.resetAt`;
-      return { allowed: true, remaining: max - 1 };
-    }
-    if (row.count >= max) return { allowed: false, remaining: 0 };
-    await sql`UPDATE rate_limits SET count = count + 1 WHERE key = ${key}`;
-    return { allowed: true, remaining: max - row.count - 1 };
+    const reset = now + windowMs;
+    // Un seul énoncé atomique : pas de fenêtre de course entre le test et
+    // l'incrémentation (deux requêtes simultanées ne peuvent plus passer
+    // toutes les deux). Fenêtre expirée → compteur remis à 1.
+    const rows = (await sql`
+      INSERT INTO rate_limits (key, count, resetAt) VALUES (${key}, 1, ${reset})
+      ON CONFLICT (key) DO UPDATE SET
+        count = CASE WHEN rate_limits.resetAt < ${now} THEN 1 ELSE rate_limits.count + 1 END,
+        resetAt = CASE WHEN rate_limits.resetAt < ${now} THEN ${reset} ELSE rate_limits.resetAt END
+      RETURNING count`) as any[];
+    const count = Number(rows[0]?.count ?? 1);
+    return { allowed: count <= max, remaining: Math.max(0, max - count) };
   },
 };

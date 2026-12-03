@@ -21,10 +21,19 @@ import { openGraph, twitterCard } from "@/lib/seo";
  * demande (premier visiteur) sans rebuild.
  */
 export const revalidate = 3600;
+// Les surprises créées après le build sont générées à la demande.
+export const dynamicParams = true;
 
 export async function generateStaticParams() {
-  const surprises = await db.listSurprises();
-  return surprises.map((surprise) => ({ id: surprise.id }));
+  try {
+    const surprises = await db.listSurprises();
+    return surprises.map((surprise) => ({ id: surprise.id }));
+  } catch {
+    // Base injoignable au build : aucune page pré-générée, tout sera rendu
+    // à la demande (ou servi depuis le cache) plutôt que de faire échouer
+    // le build entier.
+    return [];
+  }
 }
 
 export async function generateMetadata({

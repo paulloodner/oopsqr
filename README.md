@@ -36,13 +36,16 @@ Production :
 
 ```bash
 npm run build
-npm run start                # ou: node scripts/next.cjs start
+npm run start                # node scripts/next.cjs start (webpack + patch FS)
 npm run typecheck            # tsc --noEmit
+npm test                     # node --test (tests/)
 ```
 
-La base SQLite et les uploads sont créés automatiquement dans `data/`
-(`DATA_DIR` pour changer). Au premier démarrage, 20 surprises sont injectées
-depuis `src/lib/seed-surprises.ts`.
+La base **Postgres** (Neon) est requise : renseignez `DATABASE_URL` dans
+`.env.local`. Le schéma est créé automatiquement à la première requête
+(`CREATE TABLE IF NOT EXISTS …`) et **20 surprises** sont injectées depuis
+`src/lib/seed-surprises.ts` si la table est vide. Aucune écriture disque n'a
+lieu : les images sont stockées en base64 dans la table `creations`.
 
 ---
 
@@ -80,6 +83,7 @@ Voir [`.env.example`](./.env.example).
 | Variable | Obligatoire en prod | Rôle |
 |---|---|---|
 | `DATABASE_URL` | **oui** | Postgres managé Neon (chaine `postgres://…?sslmode=require`) |
+| `ADMIN_SECRET_PATH` | **oui** | Chemin secret du back-office (ex. `/o-x7Kq2…`). Sans lui, toutes les pages admin répondent 404 |
 | `ADMIN_PASSWORD` | **oui** | Mot de passe admin (défaut dev : `oopsqr-admin`) |
 | `ADMIN_SECRET` | **oui** | Secret HMAC du cookie admin (chaîne aléatoire longue) |
 | `CRON_SECRET` | recommandé | Bearer token de `/api/cleanup` (purge manuelle ou cron externe) |
@@ -198,10 +202,9 @@ Vérifié nov. 2026 : **il n'existe plus de TLD réel gratuit fiable** (Freenom
 | js.org | `oopsqr.js.org` | gratuit | projets JS uniquement, hébergement GitHub Pages requis |
 | is-a.dev | `oopsqr.is-a.dev` | gratuit | perso/dev, **non commercial** |
 
-Recommandation pour OOPSQR (site public + pub discrète + Node/SQLite) :
+Recommandation pour OOPSQR (site public + pub discrète + Node + Postgres Neon) :
 **acheter un TLD court pas cher** (`oopsqr.xyz` ou `oopsqr.fr`) et le pointer vers
-l'hébergeur retenu (VPS Oracle Always Free pour Node+SQLite, ou Cloudflare/Netlify
-après externalisation de la base). Les suffixes gratuits communautaires
+l'hébergeur retenu (Render Free, ou VPS Oracle Always Free). Les suffixes gratuits communautaires
 (eu.org, is-a.dev, js.org) déconseillent ou interdisent l'usage commercial :
 à réserver aux demos, pas au service financé par la pub.
 
@@ -249,7 +252,7 @@ Oracle Cloud Always Free / Koyeb Free en hébergeurs Node gratuits.
 src/
   app/
     (site)/            pages publiques + layout (header, footer, nav mobile)
-    admin/             back-office
+    [adminKey]/        back-office, servi uniquement via ADMIN_SECRET_PATH
     api/               content, media, report, cleanup, admin/*
     s/[id]/            révélation
   components/
@@ -261,11 +264,17 @@ src/
   lib/
     qr-render.ts       moteur QR (SVG + canvas), contraste, zone de silence
     qr-icons.ts        tracés des icônes de texte
+    qr-image.ts        budget d'un QR unique (2 953 octets) & choix du palier
+    qr-sequence.ts / qr-frames.ts   séquence de QR chiffrés (hors ligne)
+    crypto-payload.ts  AES-256-GCM (clé dans le fragment #k=)
     download.ts        exports PNG/SVG/PDF + presets d’impression
-    image.ts / logo.ts compression & logo côté client
-    db.ts              SQLite, expirations, stats, rate limits
+    image-compress.ts / image-target.ts  compression adaptative
+    image-bytes.ts     octets ↔ images (magic bytes WebP/PNG/JPEG)
+    db.ts              Postgres (Neon), expirations, stats, rate limits
     admin-auth.ts      session admin HMAC
-scripts/               next.cjs (webpack + patch FS), patch-fs.cjs
+    retention.ts       source unique des durées de conservation
+scripts/               next.cjs (webpack + patch FS), patch-fs.cjs, pipeline mèmes
+public/sw.js           service worker Monetag (poussé par la régie, non utilisé par l'app)
 ```
 
 ---

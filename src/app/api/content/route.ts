@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
-import { ENCRYPTED_MIME, RETENTION_DAYS } from "@/lib/types";
+import { ENCRYPTED_MIME } from "@/lib/types";
+import { BASE_RETENTION_DAYS } from "@/lib/retention";
 import { sanitizeCaption, sanitizeEmoji, sanitizeText } from "@/lib/validation";
 import { hasSameOrigin, hasValidImageMagic, publicOrigin, rateKey } from "@/lib/request";
 import { NextResponse, type NextRequest } from "next/server";
@@ -90,7 +91,7 @@ export async function POST(req: NextRequest) {
   const id = await db.newCreationId();
 
   const expiresAt = new Date(
-    Date.now() + RETENTION_DAYS * 24 * 60 * 60 * 1000
+    Date.now() + BASE_RETENTION_DAYS * 24 * 60 * 60 * 1000
   ).toISOString();
 
   await db.createCreation({
