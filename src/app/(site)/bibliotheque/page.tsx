@@ -86,14 +86,15 @@ export default async function LibraryPage({
       {/* EMPLACEMENT PUBLICITAIRE — HAUT (même conteneur que l'accueil). */}
       <AdSlot variant="library" placement="secondary" />
 
+      {/* Les photos passent EN PREMIER : c'est le contenu illustré de la
+          bibliothèque, donc le plus différenciant — et l'éditeur les veut en
+          tête. Les surprises texte suivent. */}
       <div className="mt-8">
-        <LibraryExplorer surprises={surprises} initialCategory={c} />
+        <MemeShowcase />
       </div>
 
-      {/* Les mèmes passent AVANT les surprises texte : c'est le seul contenu
-          illustré de la bibliothèque, donc le plus différenciant. */}
       <div className="mt-14">
-        <MemeShowcase />
+        <LibraryExplorer surprises={surprises} initialCategory={c} />
       </div>
 
       <section className="mt-14 rounded-3xl bg-white p-6 md:p-10">

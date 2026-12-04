@@ -3,6 +3,7 @@ import { ArrowRight, QrCode } from "lucide-react";
 import { buildQrSvg } from "@/lib/qr-render";
 import type { Guide } from "@/lib/guides";
 import { AdSlot } from "@/components/AdSlot";
+import { ScrollReveal } from "@/components/motion/ScrollReveal";
 
 /**
  * Rend un guide informationnel.
@@ -45,26 +46,28 @@ export function GuideBody({ guide, related }: { guide: Guide; related: Guide[] }
         </p>
 
         {guide.sections.map((section, index) => (
-          <section key={section.heading} className="mt-9">
-            <h2 className="text-2xl">{section.heading}</h2>
-            {section.paragraphs.map((paragraph, p) => (
-              <p key={p} className="mt-3 text-base leading-relaxed text-midnight/65">
-                {paragraph}
-              </p>
-            ))}
-            {section.steps && (
-              <ul className="mt-3 space-y-2">
-                {section.steps.map((step, s) => (
-                  <li key={step} className="flex gap-3 text-sm text-midnight/70">
-                    <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-violet-deep text-[0.7rem] font-bold text-cream">
-                      {index === 0 ? s + 1 : "•"}
-                    </span>
-                    <span className="leading-relaxed">{step}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+          <ScrollReveal key={section.heading} effect="up" className="mt-9 block">
+            <section>
+              <h2 className="text-2xl">{section.heading}</h2>
+              {section.paragraphs.map((paragraph, p) => (
+                <p key={p} className="mt-3 text-base leading-relaxed text-midnight/65">
+                  {paragraph}
+                </p>
+              ))}
+              {section.steps && (
+                <ul className="mt-3 space-y-2">
+                  {section.steps.map((step, s) => (
+                    <li key={step} className="flex gap-3 text-sm text-midnight/70">
+                      <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-violet-deep text-[0.7rem] font-bold text-cream">
+                        {index === 0 ? s + 1 : "•"}
+                      </span>
+                      <span className="leading-relaxed">{step}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          </ScrollReveal>
         ))}
 
         {/* Démonstration réelle : le QR fonctionne, on peut le scanner. */}

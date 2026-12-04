@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowRight, Image as ImageIcon } from "lucide-react";
 import { MEMES } from "@/lib/memes";
+import { ScrollReveal } from "@/components/motion/ScrollReveal";
 
 /**
  * Mise en avant des photos en tête de bibliothèque.
@@ -33,32 +34,34 @@ export function MemeShowcase() {
         </span>
       </div>
 
-      <ul className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-        {MEMES.map((meme) => (
-          <li key={meme.id}>
-            <Link
-              href={`/bibliotheque/m/${meme.id}`}
-              className="group flex h-full flex-col overflow-hidden rounded-2xl border border-midnight/10 bg-white transition hover:border-lime"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={meme.thumb ?? meme.image}
-                alt={meme.title}
-                width={meme.thumbWidth ?? meme.width}
-                height={meme.thumbHeight ?? meme.height}
-                loading="lazy"
-                className="aspect-square w-full bg-white object-cover"
-              />
-              <span className="flex flex-1 flex-col p-4">
-                <strong className="text-base leading-tight">{meme.title}</strong>
-                <span className="mt-3 inline-flex items-center gap-1 text-[0.7rem] font-bold text-violet-deep">
-                  Voir le QR <ArrowRight size={13} />
+      <ScrollReveal effect="up" stagger={0.06}>
+        <ul className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {MEMES.map((meme) => (
+            <li key={meme.id}>
+              <Link
+                href={`/bibliotheque/m/${meme.id}`}
+                className="group flex h-full flex-col overflow-hidden rounded-2xl border border-midnight/10 bg-white transition hover:border-lime"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={meme.thumb ?? meme.image}
+                  alt={meme.title}
+                  width={meme.thumbWidth ?? meme.width}
+                  height={meme.thumbHeight ?? meme.height}
+                  loading="lazy"
+                  className="aspect-square w-full bg-white object-cover"
+                />
+                <span className="flex flex-1 flex-col p-4">
+                  <strong className="text-base leading-tight">{meme.title}</strong>
+                  <span className="mt-3 inline-flex items-center gap-1 text-[0.7rem] font-bold text-violet-deep">
+                    Voir le QR <ArrowRight size={13} />
+                  </span>
                 </span>
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </ScrollReveal>
 
       <p className="mt-3 text-xs leading-relaxed text-midnight/45">
         Chaque photo existe en deux versions : l&apos;image nette que tu regardes

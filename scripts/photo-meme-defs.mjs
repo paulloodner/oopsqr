@@ -9,14 +9,59 @@
  * rien sur l'image. Le nom du sujet reste, parce qu'il sert de titre de page,
  * de texte alternatif et d'aperçu social — pas de phrase d'accroche.
  *
- * Sources : Wikimedia Commons, domaine public ou CC0 uniquement. Pas de
- * CC BY-SA : le partage à l'identique obligerait à publier chaque image sous la
- * même licence, ce qui rendrait tout le catalogue réutilisable par d'autres.
+ * Sources : Wikimedia Commons. Domaine public ou CC0 en priorité ; CC BY 2.0
+ * accepté quand la photo est irremplaçable (attribution seule, pas de
+ * copyleft — crédit + lien source déjà affichés sur chaque page). CC BY-SA
+ * reste exclu : le partage à l'identique obligerait à publier chaque image
+ * sous la même licence, ce qui rendrait tout le catalogue réutilisable par
+ * d'autres.
  *
  * Régénérer : npm run memes
  */
 
 export const PHOTO_MEMES = [
+  {
+    // Photo fournie par l'éditeur (mème internet, origine inconnue) : elle
+    // n'est PAS sous PD/CC0 — les tests n'imposent les licences libres que
+    // pour les entrées sourcées Wikimedia. Le doigt d'honneur du gorille est
+    // LA photo de vitrine demandée : elle ouvre le catalogue.
+    id: "gorille-doigt-honneur",
+    title: "Gorille et son doigt d'honneur",
+    credit: "Photo fournie par l'éditeur",
+    license: "Fournie par l'éditeur",
+    source: "",
+    src: "gorille-doigt-honneur.jpg",
+    srcUrl: "",
+    crop: { x: 0.5, y: 0.45, zoom: 1 },
+    qrCrop: { x: 0.5, y: 0.55, zoom: 1.35 },
+  },
+  {
+    // Selfie de gorille (nez déformé par la grand-angle), photo fournie par
+    // l'éditeur. Deuxième entrée de vitrine.
+    id: "gorille-selfie",
+    title: "Gorille en selfie",
+    credit: "Photo fournie par l'éditeur",
+    license: "Fournie par l'éditeur",
+    source: "",
+    src: "gorille-selfie.jpg",
+    srcUrl: "",
+    crop: { x: 0.5, y: 0.42, zoom: 1 },
+    qrCrop: { x: 0.5, y: 0.42, zoom: 1.2 },
+  },
+  {
+    // Tamarin-lion doré tendant son majeur (catégorie Commons « The finger
+    // (gesture) »). CC BY 2.0 : attribution seule, pas de partage à
+    // l'identique — le crédit et le lien source sont affichés sur la page.
+    id: "tamarin-geste",
+    title: "Tamarin qui pointe son majeur",
+    credit: "Tamarin lion, Jinterwas (CC BY 2.0)",
+    license: "CC BY 2.0",
+    source: "https://commons.wikimedia.org/wiki/File:The_Gesture_...(5644740254).jpg",
+    src: "tamarin-geste.jpg",
+    srcUrl: "",
+    crop: { x: 0.48, y: 0.36, zoom: 1 },
+    qrCrop: { x: 0.48, y: 0.34, zoom: 1.35 },
+  },
   {
     id: "singe-demain",
     title: "Macaque qui sourit",

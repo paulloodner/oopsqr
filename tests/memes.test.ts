@@ -41,8 +41,8 @@ async function realSize(file: string): Promise<{ width: number; height: number }
   return { width: (bytes.readUIntLE(24, 3) & 0xffffff) + 1, height: (bytes.readUIntLE(27, 3) & 0xffffff) + 1 };
 }
 
-test("inventaire : 30 photos, identifiants uniques et stables", () => {
-  assert.equal(MEMES.length, 30, "le catalogue doit proposer 30 photos");
+test("inventaire : catalogue complet, identifiants uniques et stables", () => {
+  assert.equal(MEMES.length, 33, "le catalogue doit proposer 33 photos");
   const ids = MEMES.map((m) => m.id);
   assert.equal(new Set(ids).size, ids.length, "identifiants dupliqués");
   for (const id of ids) {
@@ -50,16 +50,31 @@ test("inventaire : 30 photos, identifiants uniques et stables", () => {
   }
 });
 
-test("licences : aucune source sous droit d'auteur, crédit conservé", () => {
+test("licences : sources libres (sans copyleft), ou photo fournie par l'éditeur", () => {
   for (const meme of MEMES) {
-    // CC BY-SA est refusé : le partage à l'identique obligerait à publier chaque
-    // photo sous la même licence, donc à la rendre réutilisable.
+    // Trois cas possibles, tous deux vérifiés :
+    //  - photo sourcée Wikimedia : domaine public, CC0, ou CC BY 2.0 quand la
+    //    photo est irremplaçable (attribution seule, crédit + lien affichés).
+    //    CC BY-SA reste REFUSÉ : le partage à l'identique obligerait à
+    //    republier chaque photo sous la même licence ;
+    //  - photo fournie par l'éditeur (mème internet sans origine traçable) :
+    //    pas de source https attendue, mais un crédit explicite.
     assert.ok(
-      /domaine public|public domain|cc0/i.test(meme.license),
-      `${meme.id} : licence « ${meme.license} » non conforme (PD ou CC0 seulement)`
+      !/by-sa|sharealike/i.test(meme.license),
+      `${meme.id} : licence copyleft « ${meme.license} » interdite (CC BY-SA)`
+    );
+    const libre = /domaine public|public domain|cc0|cc by/i.test(meme.license);
+    const editoriale = /fournie par l['’]éditeur/i.test(meme.license);
+    assert.ok(
+      libre || editoriale,
+      `${meme.id} : licence « ${meme.license} » non conforme (PD, CC0, CC BY ou éditeur)`
     );
     assert.ok(meme.credit.length > 0, `${meme.id} : crédit manquant`);
-    assert.match(meme.source, /^https:\/\//, `${meme.id} : source invalide`);
+    if (libre) {
+      assert.match(meme.source, /^https:\/\//, `${meme.id} : source invalide`);
+    } else {
+      assert.equal(meme.source, "", `${meme.id} : une photo éditoriale ne doit pas prétendre à une source libre`);
+    }
   }
 });
 
@@ -170,9 +185,11 @@ test("QR statique : un fichier par photo, et sa taille est la bonne", async () =
   }
 });
 
-test("variété : 30 images et 30 sujets distincts", () => {
+test("variété : images distinctes, sources Wikimedia variées", () => {
   const images = new Set(MEMES.map((m) => m.image));
   assert.equal(images.size, MEMES.length, "images réutilisées");
-  const sources = new Set(MEMES.map((m) => m.source));
+  // Les photos sourcées Wikimedia doivent rester majoritairement uniques :
+  // deux photos tirées de la même page seraient presque le même sujet.
+  const sources = new Set(MEMES.map((m) => m.source).filter((s) => s !== ""));
   assert.ok(sources.size >= 25, `trop peu de sources distinctes : ${sources.size}`);
 });
