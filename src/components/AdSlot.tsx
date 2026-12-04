@@ -28,8 +28,16 @@ import { MonetagSlot } from "@/components/MonetagSlot";
  *
  * Si l'emplacement demandé n'a pas de conteneur propre, on tente la zone
  * Monetag « In-Page Push » (`data-zone`), seul format de la régie prévu pour
- * plusieurs placements sur une page. Sans aucun de ces deux éléments,
- * l'emplacement ne rend RIEN : on ne laisse jamais de cadre vide.
+ * plusieurs placements sur une page. Chaque emplacement peut avoir SA zone
+ * propre (statistiques séparées par emplacement dans le tableau de bord) :
+ *
+ *   NEXT_PUBLIC_MONETAG_ZONE    (emplacement principal, repli)
+ *   NEXT_PUBLIC_MONETAG_ZONE_2  (emplacement secondaire)
+ *   NEXT_PUBLIC_MONETAG_ZONE_3  (emplacement tertiaire)
+ *
+ * Sans zone dédiée pour un emplacement, la zone principale est réutilisée.
+ * Sans aucun de ces éléments, l'emplacement ne rend RIEN : on ne laisse
+ * jamais de cadre vide.
  */
 export type AdPlacement = "primary" | "secondary" | "tertiary";
 
@@ -55,6 +63,17 @@ function adsterraFor(placement: AdPlacement): {
   };
 }
 
+/** Zone Monetag propre à chaque emplacement (repli sur la zone principale). */
+function monetagFor(placement: AdPlacement): string | undefined {
+  if (placement === "secondary") {
+    return process.env.NEXT_PUBLIC_MONETAG_ZONE_2 ?? process.env.NEXT_PUBLIC_MONETAG_ZONE;
+  }
+  if (placement === "tertiary") {
+    return process.env.NEXT_PUBLIC_MONETAG_ZONE_3 ?? process.env.NEXT_PUBLIC_MONETAG_ZONE;
+  }
+  return process.env.NEXT_PUBLIC_MONETAG_ZONE;
+}
+
 export function AdSlot({
   variant = "footer",
   placement = "primary",
@@ -72,7 +91,7 @@ export function AdSlot({
   const slot = process.env.NEXT_PUBLIC_ADSENSE_SLOT_HOME;
   const adsterraScript = process.env.NEXT_PUBLIC_ADSTERRA_SCRIPT;
   const adsterraContainer = process.env.NEXT_PUBLIC_ADSTERRA_CONTAINER;
-  const monetagZone = process.env.NEXT_PUBLIC_MONETAG_ZONE;
+  const monetagZone = monetagFor(placement);
 
   // Surveillance de l'emplacement Adsterra : s'il reste vide, on bascule.
   // Uniquement pour l'emplacement principal : les emplacements secondaires
