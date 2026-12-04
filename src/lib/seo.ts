@@ -11,11 +11,19 @@
 export const SITE_NAME = "OOPSQR";
 export const OG_LOCALE = "fr_FR";
 
+/**
+ * Image de partage sociale.
+ *
+ * Format 1200×630 : le standard des aperçus de liens (Open Graph). Le logo
+ * carré 800×800 est replaced par une bannière dédiée (logo + promesse),
+ * bien plus lisible dans un fil de discussion et 10× plus légère à
+ * télécharger. Générée par `scripts/build-og-image.mjs`.
+ */
 export const OG_IMAGE = {
-  url: "/brand/logo.png",
-  width: 800,
-  height: 800,
-  alt: "OOPSQR",
+  url: "/brand/og.jpg",
+  width: 1200,
+  height: 630,
+  alt: "OOPSQR — Le QR code qui cache une surprise",
 };
 
 export interface OpenGraphInput {

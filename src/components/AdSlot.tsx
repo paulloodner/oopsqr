@@ -13,13 +13,56 @@ import { MonetagSlot } from "@/components/MonetagSlot";
  * Si Adsterra est configuré mais ne renvoie aucune annonce (script vide,
  * panne de la régie, blocage), on bascule sur Monetag après quelques
  * secondes : la monétisation ne dépend plus d'un seul prestataire.
+ *
+ * ── Plusieurs emplacements sur une même page ───────────────────────────────
+ * Le script de la régie (Adsterra/Monetag) ne remplit QUE le conteneur dont
+ * l'identifiant correspond exactement à celui de l'emplacement (vérifié en
+ * production : un second `div` avec le même identifiant reste vide, et une
+ * classe ou un identifiant modifié n'est pas rempli non plus).
+ * Conséquence : chaque emplacement visible supplémentaire nécessite son PROPRE
+ * conteneur, déclaré par variables d'environnement :
+ *
+ *   NEXT_PUBLIC_ADSTERRA_SCRIPT    + NEXT_PUBLIC_ADSTERRA_CONTAINER    (1)
+ *   NEXT_PUBLIC_ADSTERRA_SCRIPT_2  + NEXT_PUBLIC_ADSTERRA_CONTAINER_2  (2)
+ *   NEXT_PUBLIC_ADSTERRA_SCRIPT_3  + NEXT_PUBLIC_ADSTERRA_CONTAINER_3  (3)
+ *
+ * Si l'emplacement demandé n'a pas de conteneur propre, on tente la zone
+ * Monetag « In-Page Push » (`data-zone`), seul format de la régie prévu pour
+ * plusieurs placements sur une page. Sans aucun de ces deux éléments,
+ * l'emplacement ne rend RIEN : on ne laisse jamais de cadre vide.
  */
+export type AdPlacement = "primary" | "secondary" | "tertiary";
+
+function adsterraFor(placement: AdPlacement): {
+  script?: string;
+  container?: string;
+} {
+  if (placement === "secondary") {
+    return {
+      script: process.env.NEXT_PUBLIC_ADSTERRA_SCRIPT_2,
+      container: process.env.NEXT_PUBLIC_ADSTERRA_CONTAINER_2,
+    };
+  }
+  if (placement === "tertiary") {
+    return {
+      script: process.env.NEXT_PUBLIC_ADSTERRA_SCRIPT_3,
+      container: process.env.NEXT_PUBLIC_ADSTERRA_CONTAINER_3,
+    };
+  }
+  return {
+    script: process.env.NEXT_PUBLIC_ADSTERRA_SCRIPT,
+    container: process.env.NEXT_PUBLIC_ADSTERRA_CONTAINER,
+  };
+}
+
 export function AdSlot({
   variant = "footer",
+  placement = "primary",
   className = "",
   minHeight = 120,
 }: {
   variant?: "home" | "library" | "editor" | "reveal" | "footer";
+  placement?: AdPlacement;
   className?: string;
   minHeight?: number;
 }) {
@@ -32,7 +75,10 @@ export function AdSlot({
   const monetagZone = process.env.NEXT_PUBLIC_MONETAG_ZONE;
 
   // Surveillance de l'emplacement Adsterra : s'il reste vide, on bascule.
+  // Uniquement pour l'emplacement principal : les emplacements secondaires
+  // n'ont pas de repli « même régie », ils utilisent déjà la zone Monetag.
   useEffect(() => {
+    if (placement !== "primary") return;
     if (!adsterraScript || !adsterraContainer || !monetagZone) return;
     let settled = false;
     const check = () => {
@@ -52,7 +98,34 @@ export function AdSlot({
       window.clearInterval(timer);
       window.clearTimeout(timeout);
     };
-  }, [adsterraScript, adsterraContainer, monetagZone]);
+  }, [placement, adsterraScript, adsterraContainer, monetagZone]);
+
+  // Emplacements secondaires : conteneur dédié s'il existe, sinon zone
+  // Monetag (format multi-placements), sinon rien.
+  if (placement !== "primary") {
+    const extra = adsterraFor(placement);
+    if (extra.script && extra.container) {
+      return (
+        <AdsterraSlot
+          script={extra.script}
+          container={extra.container}
+          className={className}
+          minHeight={minHeight}
+        />
+      );
+    }
+    if (monetagZone) {
+      return (
+        <MonetagSlot
+          zone={monetagZone}
+          variant={variant}
+          className={className}
+          minHeight={minHeight}
+        />
+      );
+    }
+    return null;
+  }
 
   if (client && slot) {
     return <AdSenseSlot client={client} slot={slot} variant={variant} className={className} minHeight={minHeight} />;

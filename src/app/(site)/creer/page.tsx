@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import { db } from "@/lib/db";
+import { getCachedSurprises } from "@/lib/surprises";
 import { Creator } from "@/components/creator/Creator";
 import { openGraph } from "@/lib/seo";
 
@@ -32,7 +32,7 @@ export default async function CreatePage({
   }>;
 }) {
   const { surprise, meme, source, draft, mode } = await searchParams;
-  const surprises = await db.listSurprises();
+  const surprises = await getCachedSurprises();
   const headerStore = await headers();
   const host = headerStore.get("host") ?? "localhost:3000";
   const proto =

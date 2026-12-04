@@ -1,9 +1,10 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight, Dices, Sparkles } from "lucide-react";
-import { db } from "@/lib/db";
+import { getCachedSurprises } from "@/lib/surprises";
 import { LibraryExplorer } from "@/components/LibraryExplorer";
 import { MemeShowcase } from "@/components/MemeShowcase";
+import { AdSlot } from "@/components/AdSlot";
 import { openGraph } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -48,7 +49,9 @@ export default async function LibraryPage({
   searchParams: Promise<{ c?: string }>;
 }) {
   const { c } = await searchParams;
-  const surprises = await db.listSurprises();
+  // Liste mise en cache (60 s) : la page reste dynamique (filtre d'URL), mais
+  // la base n'est plus sollicitée à chaque visite.
+  const surprises = await getCachedSurprises();
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-10 md:py-14">
@@ -79,6 +82,9 @@ export default async function LibraryPage({
           Créer le mien
         </Link>
       </header>
+
+      {/* EMPLACEMENT PUBLICITAIRE — HAUT (même conteneur que l'accueil). */}
+      <AdSlot variant="library" placement="secondary" />
 
       <div className="mt-8">
         <LibraryExplorer surprises={surprises} initialCategory={c} />

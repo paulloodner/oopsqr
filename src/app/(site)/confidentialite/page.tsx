@@ -83,6 +83,87 @@ export default function PrivacyPage() {
         </section>
 
         <section>
+          <h2 className="text-xl text-midnight">Cookies et stockage local : la liste exacte</h2>
+          <p className="mt-2">
+            Aucun cookie n&apos;est nécessaire pour utiliser OOPSQR : créer un QR
+            code, l&apos;exporter ou le partager ne demande aucune connexion. Voici
+            néanmoins l&apos;inventaire complet de ce qui est déposé dans votre
+            navigateur.
+          </p>
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full min-w-[34rem] border-collapse text-left text-xs">
+              <thead>
+                <tr className="border-b border-midnight/15 text-[0.68rem] uppercase tracking-[0.12em] text-midnight/45">
+                  <th className="py-2 pr-3 font-semibold">Nom</th>
+                  <th className="py-2 pr-3 font-semibold">Déposé par</th>
+                  <th className="py-2 pr-3 font-semibold">Durée</th>
+                  <th className="py-2 font-semibold">Finalité</th>
+                </tr>
+              </thead>
+              <tbody className="align-top">
+                <tr className="border-b border-midnight/8">
+                  <td className="py-2 pr-3 font-mono text-[0.7rem] text-midnight">oopsqr_admin</td>
+                  <td className="py-2 pr-3">OOPSQR</td>
+                  <td className="py-2 pr-3">12 heures</td>
+                  <td className="py-2">
+                    Session du back-office. <code>httpOnly</code>,{" "}
+                    <code>SameSite=Lax</code>, <code>Secure</code> : inaccessible
+                    au JavaScript de la page. Les visiteurs du site public n&apos;ont
+                    jamais ce cookie.
+                  </td>
+                </tr>
+                <tr className="border-b border-midnight/8">
+                  <td className="py-2 pr-3 font-mono text-[0.7rem] text-midnight">
+                    oopsqr-ad-notice
+                    <br />
+                    <span className="text-midnight/45">(stockage local)</span>
+                  </td>
+                  <td className="py-2 pr-3">OOPSQR</td>
+                  <td className="py-2 pr-3">Jusqu&apos;au vidage du navigateur</td>
+                  <td className="py-2">
+                    Mémorise la fermeture du bandeau d&apos;information sur la
+                    publicité. Aucun identifiant, aucune donnée personnelle.
+                  </td>
+                </tr>
+                <tr className="border-b border-midnight/8">
+                  <td className="py-2 pr-3 font-mono text-[0.7rem] text-midnight">
+                    oopsqr-consent
+                    <br />
+                    <span className="text-midnight/45">(stockage local)</span>
+                  </td>
+                  <td className="py-2 pr-3">Régie (Monetag)</td>
+                  <td className="py-2 pr-3">Jusqu&apos;au vidage du navigateur</td>
+                  <td className="py-2">
+                    Mémorisation de l&apos;information publicitaire servie par la
+                    régie, afin de ne pas la renvoyer à chaque visite.
+                  </td>
+                </tr>
+                <tr>
+                  <td className="py-2 pr-3 font-mono text-[0.7rem] text-midnight">
+                    identifiants aléatoires
+                    <br />
+                    <span className="text-midnight/45">(ex. vrk…, dom3…)</span>
+                  </td>
+                  <td className="py-2 pr-3">Régie (Monetag)</td>
+                  <td className="py-2 pr-3">Variable (quelques jours à semaines)</td>
+                  <td className="py-2">
+                    Limitation de fréquence des annonces, mesure des impressions et
+                    attribution des clics. Ils ne permettent pas de te reconnaître
+                    personally et sont gérés par la régie.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-3">
+            Tu peux supprimer ces cookies à tout moment depuis les réglages de
+            confidentialité de ton navigateur (ou avec un bloqueur de
+            publicités). Le site reste pleinement utilisable ; seuls les
+            emplacements publicitaires resteront vides.
+          </p>
+        </section>
+
+        <section>
           <h2 className="text-xl text-midnight">Sécurité et signalements</h2>
           <p className="mt-2">
             Les fichiers importés sont contrôlés (format, type réel, taille) et les

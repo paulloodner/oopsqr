@@ -3,6 +3,7 @@ import { isAdmin } from "@/lib/admin-auth";
 import { hasSameOrigin } from "@/lib/request";
 import { sanitizeEmoji, sanitizeLine, sanitizeText } from "@/lib/validation";
 import { MAX_TEXT_LENGTH } from "@/lib/types";
+import { invalidateSurprises } from "@/lib/surprises";
 import { NextResponse, type NextRequest } from "next/server";
 
 export const dynamic = "force-dynamic";
@@ -70,5 +71,6 @@ export async function POST(req: NextRequest) {
     id = `${base}-${suffix}`;
   }
   const saved = await db.saveSurprise({ id, ...data });
+  await invalidateSurprises();
   return NextResponse.json(saved, { status: 201 });
 }

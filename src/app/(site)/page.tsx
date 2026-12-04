@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Dices, Download, ImagePlus, Palette, ShieldCheck, Sparkles } from "lucide-react";
-import { db } from "@/lib/db";
+import { getCachedSurprises } from "@/lib/surprises";
+import { memeById } from "@/lib/memes";
 import { SurpriseCard } from "@/components/SurpriseCard";
 import { MiniCreator } from "@/components/MiniCreator";
 import { AdSlot } from "@/components/AdSlot";
@@ -50,10 +51,17 @@ const faqJsonLd = {
   })),
 };
 
+/**
+ * Photos mises en avant sur l'accueil : un ÉCHANTILLON, pas le catalogue.
+ * Le catalogue complet (30 photos) vit dans la bibliothèque ; ici, quatre
+ * images suffisent à montrer que « une image cachée derrière un QR code »
+ * est une promesse réelle, pas un argument marketing.
+ */
+const HOME_MEME_IDS = ["singe-demain", "chat-effraye", "chien-gere", "ara-rouge"];
+
 export default async function HomePage() {
   // Le repli [] évite qu'une indisponibilité Neon empêche le build ou la page.
-  const surprises = await db
-    .listSurprises()
+  const surprises = await getCachedSurprises()
     .then((rows) => rows.slice(0, 6))
     .catch(() => []);
 
@@ -63,16 +71,10 @@ export default async function HomePage() {
       <section className="hero">
         <div className="relative z-10 mx-auto max-w-6xl px-4 pb-16 pt-12 md:pb-24 md:pt-20">
           <div className="mx-auto max-w-3xl text-center">
-            <span className="hero__badge">
-              <Sparkles size={13} strokeWidth={2.5} />
-              100 % gratuit · sans compte
-            </span>
             <h1 className="hero__title mt-5">
               Un QR code.
               <br />
               Une <span className="lime">surprise</span>.
-              <br />
-              Zéro compte.
             </h1>
             <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-cream/70 md:text-lg">
               Cache une blague, un faux Wi-Fi ou une photo derrière un QR code.
@@ -114,6 +116,14 @@ export default async function HomePage() {
             </span>
           ))}
         </div>
+      </div>
+
+      {/* EMPLACEMENT PUBLICITAIRE — HAUT
+          La régie ne remplit qu'un conteneur par identifiant : cet emplacement
+          utilise son propre conteneur (`..._CONTAINER_2`). Sans conteneur
+          configuré, l'emplacement ne rend rien (pas de cadre vide). */}
+      <div className="mx-auto max-w-5xl px-4">
+        <AdSlot variant="home" placement="secondary" />
       </div>
 
       {/* COMMENT */}
@@ -183,6 +193,59 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* PHOTOS À LÉGENDER — échantillon du catalogue (le reste est en
+          bibliothèque). Les images viennent de /memes/, servies en 400 px. */}
+      <section className="mx-auto max-w-6xl px-4 py-16 md:py-20">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="font-display text-xs font-extrabold uppercase tracking-[0.18em] text-violet-deep">
+              Photos à légender
+            </p>
+            <h2 className="mt-2 text-3xl md:text-4xl">
+              Des images prêtes à cacher dans un QR.
+            </h2>
+          </div>
+          <Link href="/bibliotheque" className="btn btn-secondary btn-sm">
+            Toutes les photos
+          </Link>
+        </div>
+
+        <ul className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
+          {HOME_MEME_IDS.map((id) => {
+            const meme = memeById(id);
+            if (!meme) return null;
+            return (
+              <li key={meme.id}>
+                <Link
+                  href={`/bibliotheque/m/${meme.id}`}
+                  className="group flex h-full flex-col overflow-hidden rounded-2xl border border-midnight/10 bg-white transition hover:border-lime"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={meme.thumb ?? meme.image}
+                    alt={meme.title}
+                    width={meme.thumbWidth ?? meme.width}
+                    height={meme.thumbHeight ?? meme.height}
+                    loading="lazy"
+                    decoding="async"
+                    className="aspect-square w-full bg-white object-cover"
+                  />
+                  <span className="p-3 text-sm font-semibold leading-tight">
+                    {meme.title}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      {/* EMPLACEMENT PUBLICITAIRE — MILIEU (entre l'aperçu de la bibliothèque
+          et le bloc « sous le capot »). Conteneur propre `..._CONTAINER_3`. */}
+      <div className="mx-auto max-w-5xl px-4">
+        <AdSlot variant="home" placement="tertiary" />
+      </div>
 
       {/* FEATURES */}
       <section className="mx-auto max-w-6xl px-4 py-16 md:py-24">

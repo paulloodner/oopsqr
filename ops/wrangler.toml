@@ -1,0 +1,14 @@
+# Configuration Cloudflare Workers pour la sonde anti-cold-start.
+# Déploiement : `npx wrangler deploy` (voir les commentaires de keepalive-worker.js).
+name = "oopsqr-keepalive"
+main = "keepalive-worker.js"
+compatibility_date = "2026-01-01"
+
+# Toutes les 5 minutes : bien sous le seuil d'endormissement de 15 minutes
+# de l'hébergeur, tout en restant à 288 requêtes/jour (largement dans le
+# quota gratuit, qui autorise 100 000 requêtes/jour).
+[triggers]
+crons = ["*/5 * * * *"]
+
+[observability]
+enabled = true

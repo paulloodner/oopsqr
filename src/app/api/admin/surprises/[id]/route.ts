@@ -3,6 +3,7 @@ import { isAdmin } from "@/lib/admin-auth";
 import { hasSameOrigin } from "@/lib/request";
 import { sanitizeEmoji, sanitizeLine, sanitizeText } from "@/lib/validation";
 import { MAX_TEXT_LENGTH } from "@/lib/types";
+import { invalidateSurprises } from "@/lib/surprises";
 import { NextResponse, type NextRequest } from "next/server";
 
 export const dynamic = "force-dynamic";
@@ -42,7 +43,9 @@ export async function PATCH(
   if (!next.title || !next.text) {
     return NextResponse.json({ error: "titre_et_texte_requis" }, { status: 400 });
   }
-  return NextResponse.json(await db.saveSurprise(next));
+  const saved = await db.saveSurprise(next);
+  await invalidateSurprises();
+  return NextResponse.json(saved);
 }
 
 export async function DELETE(
@@ -57,5 +60,6 @@ export async function DELETE(
   }
   const { id } = await params;
   const ok = await db.deleteSurprise(id);
+  if (ok) await invalidateSurprises();
   return NextResponse.json({ ok }, { status: ok ? 200 : 404 });
 }
