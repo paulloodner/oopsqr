@@ -288,3 +288,41 @@ public/sw.js           service worker Monetag (poussé par la régie, non utilis
 - Responsive : nav mobile basse sous 768 px, aperçu avant les réglages sous
   1024 px, cibles tactiles ≥ 44 px, champs 16 px. Les utilitaires Tailwind
   passent en `@layer utilities` au‑dessus des composants (`@layer components`).
+
+## 8. Compression & performance
+
+### Texte (gzip, pas de brotli)
+
+Next.js ne compresse qu'en **gzip** (doc `node_modules/next/dist/docs/.../compress.md`) ;
+Render ne branche pas Brotli devant. C'est une **limite de la plateforme**, pas du
+projet — mesures sur HTML en production :
+
+| Page | gzip | brut | gain |
+| --- | --- | --- | --- |
+| `/` | 19,1 Ko | 139,3 Ko | −86 % |
+| `/creer` | 14,8 Ko | 67,0 Ko | −78 % |
+| `/bibliotheque` | 15,6 Ko | 106,1 Ko | −85 % |
+| fiche mème | 10,5 Ko | 69,1 Ko | −85 % |
+
+JS/CSS/fonts : 15 ≈ 289 Ko gzip (dont react-dom/scheduler ≈ 128 Ko — socle
+React non compressible plus bas, lucide tree-shaké, jsPDF en import dynamique).
+
+### Images
+
+- `scripts/optimize-brand-images.mjs` : `logo.png` −72 % (778 → 215 Ko),
+  `icon-512.png` −76 %, alpha préservée (`palette: true`).
+- `scripts/build-og-image.mjs` : image sociale 1200×630 en **JPEG 79 Ko**
+  (`/brand/og.jpg`, bien plus léger qu'un PNG).
+- `scripts/optimize-meme-images.mjs` : les 66 WebP de la bibliothèque ré-encodés
+  (vignettes q70, pleines q78, `smartSubsample`) : **7 449 → 6 153 Ko (−17 %)**,
+  qualité vérifiée par comparaison côte à côte. Rejouable à tout moment ;
+  `git checkout -- public/memos` restaure les originaux.
+- Vignettes en `loading="lazy"` partout où elles sont listées.
+
+### Rejouer les optimisations
+
+```bash
+node scripts/optimize-brand-images.mjs
+node scripts/optimize-meme-images.mjs --dry   # simulation
+node scripts/optimize-meme-images.mjs
+```

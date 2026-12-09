@@ -1,13 +1,24 @@
 name: Keepalive (anti cold-start)
 
-# Empêche l'instance Render Free de s'endormir après 15 min d'inactivité.
-# Gratuit : GitHub Actions est illimité sur les dépôts publics.
-# Le ping toutes les 10 minutes reste sous le seuil des 15 minutes de Render.
+# FILET DE SECOURS uniquement — voir ops/README.md.
+#
+# GitHub étouffe les déclenchements planifiés sur les dépôts à faible
+# activité : 13 exécutions en 6 jours observées au lieu des ~860 attendues
+# pour `*/10 * * * *`. On ne peut pas forcer le planificateur de GitHub.
+#
+# Deux mesures pour maximiser les exécutions réelles :
+#   - plusieurs déclenchements décalés (jamais alignés sur 0, 10, 20… :
+#     GitHub retarde ou supprime les crons proches de l'heure pile) ;
+#   - 3 tentatives avec relance, pour absorber un redémarrage à froid.
+#
+# La solution fiable (Cloudflare Workers toutes les 5 minutes) est décrite
+# dans ops/README.md.
 
 on:
   schedule:
-    - cron: "*/10 * * * *"
-  workflow_dispatch: # permet un déclenchement manuel depuis l'onglet Actions
+    - cron: "4,34 * * * *"
+    - cron: "17,47 * * * *"
+  workflow_dispatch: # déclenchement manuel depuis l'onglet Actions
 
 jobs:
   ping:
