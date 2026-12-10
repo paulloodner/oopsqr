@@ -55,7 +55,7 @@ export default async function LibraryPage({
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-10 md:py-14">
-      <nav className="text-xs font-semibold text-midnight/40" aria-label="Fil d'Ariane">
+      <nav className="text-xs font-semibold text-midnight/65" aria-label="Fil d'Ariane">
         <Link href="/" className="hover:text-midnight">
           Accueil
         </Link>
@@ -71,7 +71,7 @@ export default async function LibraryPage({
           <h1 className="mt-2 text-4xl md:text-6xl">
               Blagues et messages à cacher dans un QR code
             </h1>
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-midnight/55 md:text-base">
+          <p className="mt-3 max-w-xl text-sm leading-relaxed text-midnight/65 md:text-base">
             Cherche par thème ou ouvre un aperçu, puis crée ton QR personnalisé
             dans l&apos;éditeur.
           </p>
@@ -100,7 +100,7 @@ export default async function LibraryPage({
         <div className="flex flex-wrap items-center justify-between gap-5">
           <div>
             <h2 className="text-2xl md:text-3xl">Tu as mieux en stock ?</h2>
-            <p className="mt-1 text-sm text-midnight/55">
+            <p className="mt-1 text-sm text-midnight/65">
               Écris ton propre message ou importe ton image. Le QR s&apos;adapte.
             </p>
           </div>

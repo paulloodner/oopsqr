@@ -218,7 +218,7 @@ export function AdminSurprises({ initial }: AdminSurprisesProps) {
               <p className="truncate font-display text-sm font-bold text-cream">
                 {surprise.title}
               </p>
-              <p className="truncate text-[0.7rem] text-cream/45">
+              <p className="truncate text-[0.7rem] text-cream/55">
                 {surprise.category} · {surprise.text.slice(0, 70)}
               </p>
             </div>
@@ -236,7 +236,7 @@ export function AdminSurprises({ initial }: AdminSurprisesProps) {
               <button type="button" onClick={() => toggle(surprise)} className="text-cream/60 hover:text-lime">
                 {surprise.active ? "Masquer" : "Afficher"}
               </button>
-              <button type="button" onClick={() => remove(surprise)} className="text-cream/40 hover:text-rose">
+              <button type="button" onClick={() => remove(surprise)} className="text-cream/55 hover:text-rose">
                 Suppr.
               </button>
             </div>

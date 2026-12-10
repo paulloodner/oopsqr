@@ -45,7 +45,7 @@ export default async function AdminLoginPage({
               OOPS<em className="not-italic text-lime">QR</em>
             </Link>
             <h1 className="mt-4 text-2xl text-cream">Espace admin</h1>
-            <p className="mt-1 text-xs text-cream/45">
+            <p className="mt-1 text-xs text-cream/55">
               Accès privé. Gestion des surprises et des signalements.
             </p>
           </div>
@@ -53,7 +53,7 @@ export default async function AdminLoginPage({
         </div>
         <Link
           href="/"
-          className="mt-4 block text-center text-xs text-cream/40 hover:text-lime"
+          className="mt-4 block text-center text-xs text-cream/55 hover:text-lime"
         >
           ← Retour au site
         </Link>

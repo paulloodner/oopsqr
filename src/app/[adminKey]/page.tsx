@@ -88,7 +88,7 @@ export default async function AdminPage({
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="text-3xl text-cream">Tableau de bord</h1>
-            <p className="mt-1 text-sm text-cream/45">
+            <p className="mt-1 text-sm text-cream/55">
               Contenus, signalements et nettoyage automatique des expirations.
             </p>
           </div>
@@ -101,7 +101,7 @@ export default async function AdminPage({
               key={card.label}
               className="rounded-2xl border border-cream/10 bg-white/[0.04] p-4"
             >
-              <p className="font-display text-[0.65rem] font-bold uppercase tracking-[0.12em] text-cream/40">
+              <p className="font-display text-[0.65rem] font-bold uppercase tracking-[0.12em] text-cream/55">
                 {card.label}
               </p>
               <p className="mt-1 font-display text-3xl font-black text-cream">
@@ -116,12 +116,12 @@ export default async function AdminPage({
             <h2 className="font-display text-lg font-extrabold text-cream">
               Dernières créations
             </h2>
-            <span className="text-[0.68rem] text-cream/35">12 plus récentes</span>
+            <span className="text-[0.68rem] text-cream/55">12 plus récentes</span>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-cream/10 text-[0.62rem] uppercase tracking-[0.1em] text-cream/35">
+                <tr className="border-b border-cream/10 text-[0.62rem] uppercase tracking-[0.1em] text-cream/55">
                   <th className="py-2 pr-3">ID</th>
                   <th className="py-2 pr-3">Type</th>
                   <th className="py-2 pr-3">Contenu</th>
@@ -145,10 +145,10 @@ export default async function AdminPage({
                         ? creation.text?.slice(0, 60)
                         : creation.caption || "(image)"}
                     </td>
-                    <td className="py-2 pr-3 text-cream/45">
+                    <td className="py-2 pr-3 text-cream/55">
                       {formatDateTime(creation.createdAt)}
                     </td>
-                    <td className="py-2 pr-3 text-cream/45">
+                    <td className="py-2 pr-3 text-cream/55">
                       {formatDateTime(creation.expiresAt)}
                     </td>
                     <td className="py-2 pr-3 text-cream/55">{creation.views}</td>
@@ -167,7 +167,7 @@ export default async function AdminPage({
                 ))}
                 {creations.length === 0 && (
                   <tr>
-                    <td colSpan={7} className="py-8 text-center text-cream/35">
+                    <td colSpan={7} className="py-8 text-center text-cream/55">
                       Aucune création pour le moment.
                     </td>
                   </tr>

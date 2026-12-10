@@ -25,7 +25,7 @@ export function SiteFooter() {
         </div>
 
         <div>
-          <p className="font-display text-xs font-extrabold uppercase tracking-[0.14em] text-cream/40">
+          <p className="font-display text-xs font-extrabold uppercase tracking-[0.14em] text-cream/55">
             Création
           </p>
           <ul className="mt-3 space-y-2 text-sm">
@@ -45,7 +45,7 @@ export function SiteFooter() {
         </div>
 
         <div>
-          <p className="font-display text-xs font-extrabold uppercase tracking-[0.14em] text-cream/40">
+          <p className="font-display text-xs font-extrabold uppercase tracking-[0.14em] text-cream/55">
             Informations
           </p>
           <ul className="mt-3 space-y-2 text-sm">

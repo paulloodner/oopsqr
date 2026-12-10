@@ -117,7 +117,7 @@ export default async function MemePage({
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-10 md:py-14">
-      <nav className="text-xs font-semibold text-midnight/40" aria-label="Fil d'Ariane">
+      <nav className="text-xs font-semibold text-midnight/65" aria-label="Fil d'Ariane">
         <Link href="/" className="hover:text-midnight">Accueil</Link>
         <span className="mx-2">/</span>
         <Link href="/bibliotheque" className="hover:text-midnight">Bibliothèque</Link>
@@ -143,7 +143,7 @@ export default async function MemePage({
           />
         </div>
 
-        <p className="mt-3 text-xs leading-relaxed text-midnight/45">
+        <p className="mt-3 text-xs leading-relaxed text-midnight/65">
           Image libre de droits ({meme.license}) — {meme.credit},{" "}
           <a
             href={meme.source}
@@ -185,7 +185,7 @@ export default async function MemePage({
                   className="h-auto w-full"
                 />
               </div>
-              <p className="mt-3 text-xs text-midnight/50">
+              <p className="mt-3 text-xs text-midnight/65">
                 Un seul QR standard · {bytes.length} octets d&apos;image ·{" "}
                 {payload.length} / {QR_BUDGET} caractères. Version {version} (
                 {modules} modules) : pour être scanné, il faut l&apos;imprimer ou

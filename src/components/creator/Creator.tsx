@@ -821,7 +821,7 @@ export function Creator({
                   </button>
                 ))}
                 {filtered.length === 0 && (
-                  <p className="col-span-full py-6 text-center text-sm text-midnight/50">
+                  <p className="col-span-full py-6 text-center text-sm text-midnight/65">
                     Aucune surprise trouvée.
                   </p>
                 )}
@@ -835,7 +835,7 @@ export function Creator({
                 <label className="field-label mb-0" htmlFor="creator-text">
                   Ton message
                 </label>
-                <span className="text-xs text-midnight/45">
+                <span className="text-xs text-midnight/65">
                   {text.length} / {MAX_TEXT}
                 </span>
               </div>
@@ -901,7 +901,7 @@ export function Creator({
                   />
                   <div className="min-w-0 flex-1 text-sm">
                     <p className="font-semibold text-midnight">Image optimisée</p>
-                    <p className="text-midnight/50">
+                    <p className="text-midnight/65">
                       {image.width} × {image.height} · {Math.round(image.bytes / 1024)} Ko
                     </p>
                   </div>
@@ -935,7 +935,7 @@ export function Creator({
 
           {source === "library" && selected && (
             <div className="mt-4 rounded-2xl border border-midnight/10 bg-cream p-4">
-              <p className="text-xs font-bold uppercase tracking-wider text-midnight/40">
+              <p className="text-xs font-bold uppercase tracking-wider text-midnight/65">
                 Aperçu du contenu
               </p>
               <p className="mt-1 whitespace-pre-line font-display text-lg font-bold leading-snug text-midnight">
@@ -1205,7 +1205,7 @@ export function Creator({
       <aside className="creator-preview space-y-4 lg:sticky lg:top-24">
         <div className="preview-card">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-extrabold uppercase tracking-[0.16em] text-midnight/40">
+            <span className="text-xs font-extrabold uppercase tracking-[0.16em] text-midnight/65">
               Aperçu en direct
             </span>
             <span
@@ -1224,7 +1224,7 @@ export function Creator({
           <div className="qr-stage">
             {offlineImage ? (
               sequenceBusy ? (
-                <div className="flex aspect-square w-full max-w-[300px] items-center justify-center rounded-xl bg-white p-6 text-center text-sm text-midnight/50">
+                <div className="flex aspect-square w-full max-w-[300px] items-center justify-center rounded-xl bg-white p-6 text-center text-sm text-midnight/65">
                   Préparation du QR…
                 </div>
               ) : singleQr ? (
@@ -1269,7 +1269,7 @@ export function Creator({
                   </button>
                 </>
               ) : (
-                <div className="flex aspect-square w-full max-w-[300px] items-center justify-center rounded-xl bg-white p-6 text-center text-sm text-midnight/50">
+                <div className="flex aspect-square w-full max-w-[300px] items-center justify-center rounded-xl bg-white p-6 text-center text-sm text-midnight/65">
                   {sequenceNote || "Ajoute une image pour voir le QR."}
                 </div>
               )
@@ -1279,21 +1279,21 @@ export function Creator({
                 dangerouslySetInnerHTML={{ __html: qr.svg }}
               />
             ) : (
-              <div className="flex aspect-square w-full max-w-[300px] items-center justify-center rounded-xl bg-white p-6 text-center text-sm text-midnight/50">
+              <div className="flex aspect-square w-full max-w-[300px] items-center justify-center rounded-xl bg-white p-6 text-center text-sm text-midnight/65">
                 {capacityError || "Ajoute un contenu pour voir ton QR code."}
               </div>
             )}
           </div>
 
           {offlineImage && singleQr && (
-            <p className="mt-3 text-xs text-midnight/55">
+            <p className="mt-3 text-xs text-midnight/65">
               Un seul QR standard · {describeQrImage(singleQr.attempt)} ·{" "}
               {describeCompression(image?.sourceBytes ?? 0, singleQr.attempt.bytes)}
             </p>
           )}
 
           {offlineImage && sequence && (
-            <p className="mt-3 text-xs text-midnight/55">
+            <p className="mt-3 text-xs text-midnight/65">
               {describeSequence(sequence.dataBytes)} · {sequenceNote}
             </p>
           )}
@@ -1302,7 +1302,7 @@ export function Creator({
             <p className="alert alert--warn mt-2">{sequence.warning}</p>
           )}
 
-          <div className="mt-3 space-y-1 text-xs text-midnight/55">
+          <div className="mt-3 space-y-1 text-xs text-midnight/65">
             <div className="flex justify-between">
               <span>Correction d&apos;erreur</span>
               <strong className="text-midnight">{qr?.level ?? "—"}</strong>
@@ -1361,7 +1361,7 @@ export function Creator({
                     Copier
                   </button>
                 </div>
-                <p className="text-[0.7rem] text-midnight/45">
+                <p className="text-[0.7rem] text-midnight/65">
                   Expire le{" "}
                   {new Intl.DateTimeFormat("fr-FR", {
                     day: "numeric",
@@ -1428,13 +1428,13 @@ export function Creator({
             <div>
               <div className="flex items-center justify-between gap-2">
                 <span className="field-label mb-0">Télécharger</span>
-                <span className="text-[0.68rem] font-semibold text-midnight/40">
+                <span className="text-[0.68rem] font-semibold text-midnight/65">
                   {offlineImage ? "PNG · SVG (trame visible) · PDF (séquence)" : "PNG · SVG · PDF"}
                 </span>
               </div>
               {!offlineImage && (
                 <>
-                  <label className="mt-2 block text-[0.68rem] font-semibold text-midnight/50" htmlFor="pdf-preset">
+                  <label className="mt-2 block text-[0.68rem] font-semibold text-midnight/65" htmlFor="pdf-preset">
                     Format du PDF imprimé
                   </label>
                   <select
@@ -1505,7 +1505,7 @@ export function Creator({
               </button>
             </div>
             {mode === "connected" && !created && (
-              <p className="text-center text-[0.7rem] text-midnight/40">
+              <p className="text-center text-[0.7rem] text-midnight/65">
                 Génère ton QR pour activer les téléchargements.
               </p>
             )}
@@ -1521,7 +1521,7 @@ export function Creator({
           </div>
         </div>
 
-        <div className="rounded-2xl border border-midnight/10 bg-white p-4 text-xs leading-relaxed text-midnight/55">
+        <div className="rounded-2xl border border-midnight/10 bg-white p-4 text-xs leading-relaxed text-midnight/65">
           <strong className="mb-1 flex items-center gap-1.5 font-display text-sm text-midnight">
             <ShieldCheck size={16} className="text-violet-deep" />
             Lisibilité vérifiée

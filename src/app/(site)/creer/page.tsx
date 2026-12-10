@@ -48,7 +48,7 @@ export default async function CreatePage({
       <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-4xl md:text-5xl">Crée ton QR code surprise.</h1>
-          <p className="mt-2 max-w-xl text-sm text-midnight/55">
+          <p className="mt-2 max-w-xl text-sm text-midnight/65">
             Choisis le contenu, règle les couleurs et les textes, puis
             télécharge le fichier.
           </p>

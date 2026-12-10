@@ -29,7 +29,7 @@ export function MemeShowcase() {
             Des images qui tiennent dans un seul QR
           </h2>
         </div>
-        <span className="text-xs font-semibold text-midnight/45">
+        <span className="text-xs font-semibold text-midnight/65">
           {MEMES.length} photos · hors ligne
         </span>
       </div>
@@ -65,7 +65,7 @@ export function MemeShowcase() {
         </ul>
       </ScrollReveal>
 
-      <p className="mt-3 text-xs leading-relaxed text-midnight/45">
+      <p className="mt-3 text-xs leading-relaxed text-midnight/65">
         Chaque photo existe en deux versions : l&apos;image nette que tu regardes
         et partages ici, et une version compressée à 2 196 octets qui tient dans
         un QR unique — scannable hors ligne avec un téléphone ordinaire.

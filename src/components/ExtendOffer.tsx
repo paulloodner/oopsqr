@@ -78,7 +78,7 @@ export function ExtendOffer({ id, daysLeft, onExtended }: ExtendOfferProps) {
 
   if (maxed) {
     return (
-      <p className="mt-2 flex items-center gap-1.5 text-[0.7rem] text-midnight/45">
+      <p className="mt-2 flex items-center gap-1.5 text-[0.7rem] text-midnight/65">
         <Clock3 size={13} />
         Durée maximale atteinte ({MAX_RETENTION_DAYS} jours).
       </p>

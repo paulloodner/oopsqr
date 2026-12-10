@@ -9,7 +9,7 @@
  * Trois fichiers par photo, parce que les usages divergent :
  *  - meme-<id>.webp       1080 px, l'affichage (la qualité d'abord)
  *  - meme-<id>-thumb.webp 400 px, les vignettes de la bibliothèque
- *  - meme-<id>-qr.jpg     ≤ 2 196 octets, la charge utile du QR unique
+ *  - meme-<id>-qr.webp    ≤ 2 196 octets, la charge utile du QR unique
  *
  * Usage : node scripts/build-photo-memes.mjs [--only <id>]
  */
@@ -33,8 +33,15 @@ const IMAGE_BUDGET = 2196;
 const DISPLAY = 1080;
 const THUMB = 400;
 
-/** Au-delà, la qualité JPEG s'effondre ; en dessous, la photo devient bouillie. */
-const QR_MAX_SIDE = 448;
+/**
+ * Arbitrage taille/qualité du QR unique, mesuré en audit : 448 px en JPEG
+ * qualité 4-8 (ancien réglage) donnait une bouillie pixelisée en 2 Ko,
+ * alors que le WebP 176 px de l'éditeur (même budget) restait plus doux.
+ * On choisit donc d'abord une QUALITÉ décente (>= 32), puis la plus grande
+ * taille qui tient dans le budget ; repli 25/18 si aucune taille ne passe.
+ */
+const QR_SIZES = [320, 288, 256, 224, 192, 160];
+const QR_QUALITIES = [50, 40, 32, 25, 18];
 
 const only = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1] : null;
 
@@ -86,18 +93,32 @@ for (const def of defs) {
     .toBuffer();
   await writeFile(path.join(OUT, `meme-${def.id}-thumb.webp`), thumb);
 
-  // 3. QR : visage serré, sur la plus grande taille qui tienne dans le budget.
+  // 3. QR : visage serré, qualité d'abord (voir QR_SIZES/QR_QUALITIES).
   //    Contrairement à une photo « éditée », rien n'est gravé : le seul coût est
-  //    le visage lui-même, donc on peut viser plus grand qu'avant.
+  //    le visage lui-même.
   let qr = null;
-  for (const size of [QR_MAX_SIDE, 416, 384, 368, 352, 336, 320, 304]) {
-    for (const quality of [8, 7, 6, 5, 4]) {
-      const face = await square(photo, def.qrCrop, size);
-      const jpeg = await sharp(face)
-        .jpeg({ quality, mozjpeg: true, chromaSubsampling: "4:2:0" })
-        .toBuffer();
-      if (jpeg.length <= IMAGE_BUDGET) {
-        qr = { bytes: jpeg, size, quality };
+  const faceCache = new Map();
+  const faceAt = async (size) => {
+    if (!faceCache.has(size)) faceCache.set(size, await square(photo, def.qrCrop, size));
+    return faceCache.get(size);
+  };
+  // Ordre de préférence : couleur d'abord (qualité puis taille), puis le
+  // niveaux de gris (la chroma coûte cher sur les fourrures bruitées et
+  // n'apporte rien à une blague), puis les très petites tailles en dernier
+  // recours plutôt que d'échouer.
+  const tiers = [
+    ...QR_QUALITIES.map((quality) => ({ quality, gray: false, sizes: QR_SIZES })),
+    ...[40, 32].map((quality) => ({ quality, gray: true, sizes: [256, 224, 192, 160] })),
+    ...[14, 10].map((quality) => ({ quality, gray: false, sizes: [160, 144, 128, 112] })),
+  ];
+  for (const tier of tiers) {
+    for (const size of tier.sizes) {
+      const face = await faceAt(size);
+      let pipeline = sharp(face);
+      if (tier.gray) pipeline = pipeline.greyscale();
+      const webp = await pipeline.webp({ quality: tier.quality, effort: 6 }).toBuffer();
+      if (webp.length <= IMAGE_BUDGET) {
+        qr = { bytes: webp, size, quality: tier.quality, gray: tier.gray };
         break;
       }
     }
@@ -108,11 +129,11 @@ for (const def of defs) {
     process.exitCode = 1;
     continue;
   }
-  await writeFile(path.join(OUT, `meme-${def.id}-qr.jpg`), qr.bytes);
+  await writeFile(path.join(OUT, `meme-${def.id}-qr.webp`), qr.bytes);
 
   console.log(
     `  ${def.id}: affichage ${(displayImg.length / 1024).toFixed(0)} Ko · vignette ${(thumb.length / 1024).toFixed(0)} Ko · ` +
-      `QR ${qr.size} px q${qr.quality} ${qr.bytes.length} o / ${IMAGE_BUDGET}`
+      `QR ${qr.size} px q${qr.quality}${qr.gray ? " n&b" : ""} ${qr.bytes.length} o / ${IMAGE_BUDGET}`
   );
 }
 

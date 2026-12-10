@@ -67,7 +67,7 @@ export function EncryptedImage({ id }: EncryptedImageProps) {
 
   if (state.status === "loading") {
     return (
-      <div className="py-16 text-midnight/40" role="status">
+      <div className="py-16 text-midnight/65" role="status">
         Déchiffrement de l’image…
       </div>
     );
@@ -75,7 +75,7 @@ export function EncryptedImage({ id }: EncryptedImageProps) {
 
   if (state.status === "error") {
     return (
-      <p className="py-16 text-sm text-midnight/40" role="alert">
+      <p className="py-16 text-sm text-midnight/65" role="alert">
         {state.message}
       </p>
     );

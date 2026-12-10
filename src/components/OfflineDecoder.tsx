@@ -255,7 +255,7 @@ export function OfflineDecoder() {
           className="w-full rounded-2xl border-4 border-midnight/10 bg-black"
           aria-label="Caméra : pointe-la vers les QR à scanner"
         />
-        <p className="text-center text-xs text-midnight/55" role="status">
+        <p className="text-center text-xs text-midnight/65" role="status">
           Pointe la caméra vers les QR qui défilent ou imprimés, sans trembler.
           Les trames se recollectent toutes seules, dans n’importe quel ordre.
         </p>
@@ -318,13 +318,13 @@ export function OfflineDecoder() {
             alt="Image déchiffrée"
             className="mx-auto w-full max-w-md rounded-2xl border-4 border-midnight/10"
           />
-          <p className="text-center text-xs text-midnight/50">
+          <p className="text-center text-xs text-midnight/65">
             {image.mime} · {Math.round(image.bytes / 1024)} ko déchiffrés sur cet appareil
           </p>
         </div>
       )}
 
-      <p className="text-xs leading-relaxed text-midnight/50">
+      <p className="text-xs leading-relaxed text-midnight/65">
         Rien n’est envoyé : les trames sont scannées, recollées et déchiffrées dans
         ce navigateur. Un QR unique (texte ou image) scanné avec la caméra
         s’affiche directement, sans passer par le collage.

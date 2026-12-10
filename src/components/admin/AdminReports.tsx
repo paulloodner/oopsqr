@@ -28,7 +28,7 @@ export function AdminReports({ initial }: { initial: Creation[] }) {
 
   if (items.length === 0) {
     return (
-      <p className="rounded-xl border border-cream/10 bg-white/5 px-4 py-6 text-center text-xs text-cream/45">
+      <p className="rounded-xl border border-cream/10 bg-white/5 px-4 py-6 text-center text-xs text-cream/55">
         Aucun signalement en attente. Tout va bien.
       </p>
     );
@@ -45,11 +45,11 @@ export function AdminReports({ initial }: { initial: Creation[] }) {
             <p className="text-sm font-semibold text-cream">
               {item.reportReason ?? "Signalement"}
             </p>
-            <p className="truncate text-[0.7rem] text-cream/45">
+            <p className="truncate text-[0.7rem] text-cream/55">
               /s/{item.id} ·{" "}
               {item.type === "text" ? item.text?.slice(0, 80) : "image"}
             </p>
-            <p className="text-[0.65rem] text-cream/30">
+            <p className="text-[0.65rem] text-cream/55">
               Signalé le{" "}
               {item.reportedAt
                 ? new Intl.DateTimeFormat("fr-FR", {

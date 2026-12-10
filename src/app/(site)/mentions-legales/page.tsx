@@ -25,7 +25,7 @@ export default function LegalPage() {
         Informations légales
       </p>
       <h1 className="mt-2 text-4xl md:text-5xl">Mentions légales</h1>
-      <p className="mt-3 text-sm text-midnight/45">
+      <p className="mt-3 text-sm text-midnight/65">
         Dernière mise à jour : {LEGAL.lastUpdated}
       </p>
 
@@ -56,7 +56,7 @@ export default function LegalPage() {
             l&apos;éditeur y répond et, le cas échéant, saisit l&apos;hébergeur ou
             l&apos;autorité compétente.
           </p>
-          <p className="mt-2 text-xs text-midnight/50">
+          <p className="mt-2 text-xs text-midnight/65">
             Directeur de la publication : {LEGAL.editor.name}.
           </p>
         </section>

@@ -28,7 +28,7 @@ export function GuideBody({ guide, related }: { guide: Guide; related: Guide[] }
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-10 md:py-14">
-      <nav className="text-xs font-semibold text-midnight/40" aria-label="Fil d'Ariane">
+      <nav className="text-xs font-semibold text-midnight/65" aria-label="Fil d'Ariane">
         <Link href="/" className="hover:text-midnight">
           Accueil
         </Link>
@@ -73,11 +73,11 @@ export function GuideBody({ guide, related }: { guide: Guide; related: Guide[] }
         {/* Démonstration réelle : le QR fonctionne, on peut le scanner. */}
         {qr && (
           <section className="mt-10 rounded-3xl border border-midnight/10 bg-white p-6 text-center">
-            <p className="text-[0.62rem] font-bold uppercase tracking-wider text-midnight/40">
+            <p className="text-[0.62rem] font-bold uppercase tracking-wider text-midnight/65">
               Démonstration — scannable
             </p>
             <div className="qr-svg mx-auto mt-3 max-w-[240px]" dangerouslySetInnerHTML={{ __html: qr.svg }} />
-            <p className="mt-3 text-xs text-midnight/45">
+            <p className="mt-3 text-xs text-midnight/65">
               Un QR créé sur cette page, en quelques secondes.
             </p>
           </section>
@@ -120,7 +120,7 @@ export function GuideBody({ guide, related }: { guide: Guide; related: Guide[] }
                     className="flex items-center justify-between gap-3 rounded-2xl border border-midnight/10 bg-white px-4 py-3 text-sm font-semibold text-midnight transition hover:border-lime"
                   >
                     <span className="min-w-0 truncate">{item.title}</span>
-                    <ArrowRight size={15} className="shrink-0 text-midnight/35" />
+                    <ArrowRight size={15} className="shrink-0 text-midnight/65" />
                   </Link>
                 </li>
               ))}

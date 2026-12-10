@@ -105,7 +105,7 @@ export function LibraryExplorer({
           <div className="relative flex-1">
             <Search
               size={17}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-midnight/35"
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-midnight/65"
             />
             <input
               type="search"
@@ -163,7 +163,7 @@ export function LibraryExplorer({
           la hiérarchie (échec `heading-order`). */}
       <h2 className="sr-only">Blagues prêtes à scanner</h2>
 
-      <p className="mt-4 text-xs font-semibold text-midnight/55">
+      <p className="mt-4 text-xs font-semibold text-midnight/65">
         {filtered.length} surprise{filtered.length > 1 ? "s" : ""}
         {category ? ` dans « ${category} »` : ""}
         {query ? ` pour « ${query} »` : ""}
@@ -191,7 +191,7 @@ export function LibraryExplorer({
                   </span>
                 </div>
                 <h3 className="mt-3 text-lg leading-tight">{surprise.title}</h3>
-                <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-midnight/60">
+                <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-midnight/65">
                   {surprise.description}
                 </p>
                 <div className="mt-3 rounded-xl bg-white/75 p-2.5">
@@ -220,7 +220,7 @@ export function LibraryExplorer({
       {filtered.length === 0 && (
         <div className="mt-10 rounded-2xl border border-dashed border-midnight/20 py-14 text-center">
           <p className="font-display text-lg font-bold">Aucune surprise trouvée.</p>
-          <p className="mt-1 text-sm text-midnight/50">
+          <p className="mt-1 text-sm text-midnight/65">
             Essaie un autre mot ou crée la tienne dans l&apos;éditeur.
           </p>
           <Link href="/creer" className="btn btn-primary btn-sm mt-4">
@@ -260,7 +260,7 @@ export function LibraryExplorer({
                   })()}
                 </span>
                 <div>
-                  <p className="text-[0.62rem] font-bold uppercase tracking-wider text-midnight/40">
+                  <p className="text-[0.62rem] font-bold uppercase tracking-wider text-midnight/65">
                     {preview.category}
                   </p>
                   <h3 className="text-lg leading-tight">{preview.title}</h3>
@@ -270,14 +270,14 @@ export function LibraryExplorer({
                 ref={closeButtonRef}
                 type="button"
                 onClick={() => setPreview(null)}
-                className="grid h-11 w-11 place-items-center rounded-full border border-midnight/10 bg-white text-midnight/50 hover:text-midnight"
+                className="grid h-11 w-11 place-items-center rounded-full border border-midnight/10 bg-white text-midnight/65 hover:text-midnight"
                 aria-label="Fermer l'aperçu"
               >
                 <X size={16} />
               </button>
             </div>
             <div className="p-5">
-              <p className="text-sm text-midnight/55">{preview.description}</p>
+              <p className="text-sm text-midnight/65">{preview.description}</p>
               <div
                 className="mt-3 rounded-2xl border p-4"
                 style={{ borderColor: `${styleFor(preview.category).fg}22` }}
@@ -302,7 +302,7 @@ export function LibraryExplorer({
                   Fermer
                 </button>
               </div>
-              <p className="mt-2 flex items-center gap-1 text-[0.65rem] text-midnight/35">
+              <p className="mt-2 flex items-center gap-1 text-[0.65rem] text-midnight/65">
                 <ImageIcon size={12} /> Personnalise ensuite les couleurs et le format d&apos;impression.
               </p>
             </div>

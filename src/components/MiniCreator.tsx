@@ -150,14 +150,14 @@ export function MiniCreator({ surprises }: MiniCreatorProps) {
               dangerouslySetInnerHTML={{ __html: qr.svg }}
             />
           ) : (
-            <div className="grid aspect-square place-items-center rounded-2xl bg-white p-5 text-center text-xs leading-relaxed text-midnight/55">
+            <div className="grid aspect-square place-items-center rounded-2xl bg-white p-5 text-center text-xs leading-relaxed text-midnight/65">
               {previewText
                 ? "Ce message est trop long pour un QR hors ligne."
                 : "Écris un message pour voir ton QR."}
             </div>
           )}
         </div>
-        <p className="mt-2 text-center text-[0.68rem] leading-snug text-midnight/50">
+        <p className="mt-2 text-center text-[0.68rem] leading-snug text-midnight/65">
           Le texte vit dans le QR : aucun envoi de données.
         </p>
       </div>
@@ -191,7 +191,7 @@ export function MiniCreator({ surprises }: MiniCreatorProps) {
           placeholder="Ta blague ou ton message secret…"
         />
         <div className="mini-meta">
-          <span className={qr ? "text-midnight/50" : "text-rose"}>
+          <span className={qr ? "text-midnight/65" : "text-rose"}>
             {qr ? `${byteCount} octets · prêt à scanner` : "Tiens dans un QR hors ligne"}
           </span>
           <span>{text.length}/220</span>
@@ -264,7 +264,7 @@ export function MiniCreator({ surprises }: MiniCreatorProps) {
         </div>
 
         <div className="mt-2 flex items-center justify-between gap-2">
-          <p className="text-[0.7rem] leading-snug text-midnight/50">
+          <p className="text-[0.7rem] leading-snug text-midnight/65">
             SVG, PDF et formats d’impression dans l’éditeur.
           </p>
           <a

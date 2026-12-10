@@ -53,7 +53,7 @@ export default async function RevealPage({
       <main className="flex min-h-screen flex-col items-center justify-center bg-cream px-4 py-16 text-center">
         <Ghost size={56} className="text-midnight/30" aria-hidden />
         <h1 className="mt-4 text-4xl md:text-5xl">Cette surprise a disparu.</h1>
-        <p className="mt-3 max-w-md text-sm leading-relaxed text-midnight/55">
+        <p className="mt-3 max-w-md text-sm leading-relaxed text-midnight/65">
           Le contenu de cette surprise a été physiquement effacé au bout de
           14 jours : le lien ne fonctionne plus. Ne restent que des compteurs de
           statistiques, supprimés {METADATA_RETENTION_DAYS} jours plus tard.
@@ -61,7 +61,7 @@ export default async function RevealPage({
         <Link href="/creer" className="btn btn-primary mt-6">
           Créer un nouveau QR code
         </Link>
-        <Link href="/" className="mt-3 text-xs font-semibold text-midnight/45 hover:text-midnight">
+        <Link href="/" className="mt-3 text-xs font-semibold text-midnight/65 hover:text-midnight">
           Retour à l&apos;accueil
         </Link>
       </main>
@@ -152,7 +152,7 @@ export default async function RevealPage({
                     />
                   )
                 ) : (
-                  <p className="py-16 text-midnight/40">Image indisponible.</p>
+                  <p className="py-16 text-midnight/65">Image indisponible.</p>
                 )}
                 {creation.caption ? (
                   <h1

@@ -103,7 +103,7 @@ export function QrSequence({
         {svg ? (
           <div className="qr-svg" dangerouslySetInnerHTML={{ __html: svg }} />
         ) : (
-          <div className="flex aspect-square w-full max-w-[300px] items-center justify-center rounded-xl bg-white p-6 text-center text-sm text-midnight/50">
+          <div className="flex aspect-square w-full max-w-[300px] items-center justify-center rounded-xl bg-white p-6 text-center text-sm text-midnight/65">
             Trame illisible.
           </div>
         )}
@@ -131,7 +131,7 @@ export function QrSequence({
           Reprendre au début
         </button>
         <span
-          className="ml-auto text-xs font-bold tabular-nums text-midnight/60"
+          className="ml-auto text-xs font-bold tabular-nums text-midnight/65"
           aria-live="polite"
         >
           {index + 1} / {total}

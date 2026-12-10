@@ -204,7 +204,7 @@ img {
 .panel-head p {
   margin-top: 0.2rem;
   font-size: 0.85rem;
-  color: rgba(23, 21, 31, 0.5);
+  color: rgba(23, 21, 31, 0.65);
 }
 
 .step-dot {
@@ -252,7 +252,8 @@ img {
 
 .input::placeholder,
 .textarea::placeholder {
-  color: rgba(23, 21, 31, 0.35);
+  /* 65 % = 5,45:1 sur crème/blanc (AA) ; 35 % mesurait 2,2:1. */
+  color: rgba(23, 21, 31, 0.65);
 }
 
 .input:focus,
@@ -276,7 +277,7 @@ img {
   font-size: 0.74rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: rgba(23, 21, 31, 0.5);
+  color: rgba(23, 21, 31, 0.65);
   margin-bottom: 0.4rem;
 }
 
@@ -295,7 +296,7 @@ img {
   font-family: var(--font-display);
   font-weight: 800;
   font-size: 0.82rem;
-  color: rgba(23, 21, 31, 0.55);
+  color: rgba(23, 21, 31, 0.65);
   transition: all 0.15s ease;
 }
 
@@ -406,7 +407,7 @@ img {
   font-family: var(--font-display);
   font-weight: 800;
   font-size: 0.8rem;
-  color: rgba(23, 21, 31, 0.55);
+  color: rgba(23, 21, 31, 0.65);
   transition: all 0.15s ease;
 }
 
@@ -453,7 +454,7 @@ img {
   display: block;
   margin-top: 0.1rem;
   font-size: 0.68rem;
-  color: rgba(23, 21, 31, 0.45);
+  color: rgba(23, 21, 31, 0.65);
 }
 
 .emoji-chip {
@@ -514,7 +515,7 @@ img {
 
 .upload-zone small {
   font-size: 0.7rem;
-  color: rgba(23, 21, 31, 0.45);
+  color: rgba(23, 21, 31, 0.65);
 }
 
 .theme-card {
@@ -1147,7 +1148,7 @@ html > iframe {
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.09em;
-  color: rgba(23, 21, 31, 0.45);
+  color: rgba(23, 21, 31, 0.65);
 }
 
 .mini-badge {
@@ -1205,7 +1206,7 @@ html > iframe {
   border-radius: 0.55rem;
   border: 1px solid rgba(23, 21, 31, 0.1);
   background: #fff;
-  color: rgba(23, 21, 31, 0.55);
+  color: rgba(23, 21, 31, 0.65);
   transition: all 0.12s ease;
 }
 
@@ -1232,7 +1233,7 @@ html > iframe {
   margin: -0.15rem 0 0.35rem;
   font-size: 0.68rem;
   line-height: 1.35;
-  color: rgba(23, 21, 31, 0.45);
+  color: rgba(23, 21, 31, 0.65);
 }
 
 .icon-picker__row {
@@ -1302,7 +1303,7 @@ html > iframe {
   font-size: 0.72rem;
   font-weight: 700;
   white-space: nowrap;
-  color: rgba(23, 21, 31, 0.55);
+  color: rgba(23, 21, 31, 0.65);
   transition: all 0.12s ease;
 }
 
@@ -1381,7 +1382,7 @@ html > iframe {
   padding: 0.3rem;
   font-size: 0.62rem;
   font-weight: 700;
-  color: rgba(23, 21, 31, 0.45);
+  color: rgba(23, 21, 31, 0.65);
 }
 
 .mobile-nav__item--active {

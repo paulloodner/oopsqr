@@ -128,7 +128,7 @@ export default async function HomePage() {
             <div>
               <h2 className="text-4xl md:text-5xl">Créer un QR code en trois étapes</h2>
             </div>
-            <p className="max-w-xs text-sm text-midnight/50">
+            <p className="max-w-xs text-sm text-midnight/65">
               Chaque écran montre le résultat avant le téléchargement : aucun
               tutoriel à lire, rien à installer.
             </p>
@@ -157,7 +157,7 @@ export default async function HomePage() {
             <article key={step.n} className="feature-card relative overflow-hidden">
               <span className="step-number">{step.n}</span>
               <h3 className="mt-4 text-xl">{step.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-midnight/55">{step.text}</p>
+              <p className="mt-2 text-sm leading-relaxed text-midnight/65">{step.text}</p>
             </article>
           ))}
         </div>
@@ -262,7 +262,7 @@ export default async function HomePage() {
               <br />
               tu t&apos;occupes du message.
             </h2>
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-midnight/55">
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-midnight/65">
               OOPSQR s&apos;occupe de la capacité du QR, du contraste et de
               l&apos;expiration des contenus. De ton côté, il y a un message à
               écrire et un fichier à télécharger.
@@ -310,7 +310,7 @@ export default async function HomePage() {
                   <Icon size={21} strokeWidth={2.2} />
                 </span>
                 <h3 className="mt-2 text-lg">{title}</h3>
-                <p className="mt-1 text-sm leading-relaxed text-midnight/55">{text}</p>
+                <p className="mt-1 text-sm leading-relaxed text-midnight/65">{text}</p>
               </div>
             ))}
           </div>
@@ -360,7 +360,7 @@ export default async function HomePage() {
               Créer mon QR code
             </Link>
           </div>
-          <p className="mt-6 text-xs text-cream/35">
+          <p className="mt-6 text-xs text-cream/55">
             Sans inscription, financé par la publicité affichée sur le site.
           </p>
         </div>

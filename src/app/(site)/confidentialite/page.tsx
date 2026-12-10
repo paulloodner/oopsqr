@@ -23,7 +23,7 @@ export default function PrivacyPage() {
         Vie privée
       </p>
       <h1 className="mt-2 text-4xl md:text-5xl">Confidentialité</h1>
-      <p className="mt-3 text-sm text-midnight/45">Dernière mise à jour : novembre 2026</p>
+      <p className="mt-3 text-sm text-midnight/65">Dernière mise à jour : novembre 2026</p>
 
       <div className="mt-8 space-y-7 text-sm leading-relaxed text-midnight/70">
         <section>
@@ -93,7 +93,7 @@ export default function PrivacyPage() {
           <div className="mt-3 overflow-x-auto">
             <table className="w-full min-w-[34rem] border-collapse text-left text-xs">
               <thead>
-                <tr className="border-b border-midnight/15 text-[0.68rem] uppercase tracking-[0.12em] text-midnight/45">
+                <tr className="border-b border-midnight/15 text-[0.68rem] uppercase tracking-[0.12em] text-midnight/65">
                   <th className="py-2 pr-3 font-semibold">Nom</th>
                   <th className="py-2 pr-3 font-semibold">Déposé par</th>
                   <th className="py-2 pr-3 font-semibold">Durée</th>
@@ -116,7 +116,7 @@ export default function PrivacyPage() {
                   <td className="py-2 pr-3 font-mono text-[0.7rem] text-midnight">
                     oopsqr-ad-notice
                     <br />
-                    <span className="text-midnight/45">(stockage local)</span>
+                    <span className="text-midnight/65">(stockage local)</span>
                   </td>
                   <td className="py-2 pr-3">OOPSQR</td>
                   <td className="py-2 pr-3">Jusqu&apos;au vidage du navigateur</td>
@@ -129,7 +129,7 @@ export default function PrivacyPage() {
                   <td className="py-2 pr-3 font-mono text-[0.7rem] text-midnight">
                     oopsqr-consent
                     <br />
-                    <span className="text-midnight/45">(stockage local)</span>
+                    <span className="text-midnight/65">(stockage local)</span>
                   </td>
                   <td className="py-2 pr-3">Régie (Monetag)</td>
                   <td className="py-2 pr-3">Jusqu&apos;au vidage du navigateur</td>
@@ -142,7 +142,7 @@ export default function PrivacyPage() {
                   <td className="py-2 pr-3 font-mono text-[0.7rem] text-midnight">
                     identifiants aléatoires
                     <br />
-                    <span className="text-midnight/45">(ex. vrk…, dom3…)</span>
+                    <span className="text-midnight/65">(ex. vrk…, dom3…)</span>
                   </td>
                   <td className="py-2 pr-3">Régie (Monetag)</td>
                   <td className="py-2 pr-3">Variable (quelques jours à semaines)</td>

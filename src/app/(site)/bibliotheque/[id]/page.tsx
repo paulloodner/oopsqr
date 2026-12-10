@@ -121,7 +121,7 @@ export default async function SurprisePage({
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-10 md:py-14">
-      <nav className="text-xs font-semibold text-midnight/40" aria-label="Fil d'Ariane">
+      <nav className="text-xs font-semibold text-midnight/65" aria-label="Fil d'Ariane">
         <Link href="/" className="hover:text-midnight">
           Accueil
         </Link>
@@ -152,7 +152,7 @@ export default async function SurprisePage({
           </div>
         </div>
 
-        <p className="mt-4 text-base leading-relaxed text-midnight/60 md:text-lg">
+        <p className="mt-4 text-base leading-relaxed text-midnight/65 md:text-lg">
           {surprise.description}
         </p>
 
@@ -160,13 +160,13 @@ export default async function SurprisePage({
           className="mt-6 rounded-3xl border p-6 md:p-8"
           style={{ borderColor: `${fg}22`, background: tint }}
         >
-          <p className="text-[0.62rem] font-bold uppercase tracking-wider text-midnight/40">
+          <p className="text-[0.62rem] font-bold uppercase tracking-wider text-midnight/65">
             {surprise.emoji || "🎁"} Le message caché
           </p>
           <p className="mt-3 whitespace-pre-line font-display text-xl font-extrabold leading-snug text-midnight md:text-2xl">
             {surprise.text}
           </p>
-          <p className="mt-4 text-xs text-midnight/45">
+          <p className="mt-4 text-xs text-midnight/65">
             Voici exactement ce que la personne lira en scannant le QR code
             ci-contre. Aucune inscription, aucun compte.
           </p>
@@ -177,13 +177,13 @@ export default async function SurprisePage({
             {qr ? (
               <div className="qr-svg" dangerouslySetInnerHTML={{ __html: qr.svg }} />
             ) : (
-              <p className="text-xs text-midnight/40">QR indisponible.</p>
+              <p className="text-xs text-midnight/65">QR indisponible.</p>
             )}
           </div>
 
           <div className="space-y-4">
             <h2 className="text-2xl">Utiliser cette blague</h2>
-            <p className="text-sm leading-relaxed text-midnight/60">
+            <p className="text-sm leading-relaxed text-midnight/65">
               Ce texte est prêt à l&apos;emploi : ouvre l&apos;éditeur, il est
               déjà rempli. Tu changes les couleurs, le format et tu télécharges
               ton QR en PNG, SVG ou PDF.
@@ -195,7 +195,7 @@ export default async function SurprisePage({
               Personnaliser et créer mon QR
               <ArrowRight size={17} />
             </Link>
-            <p className="flex items-center gap-2 text-xs text-midnight/45">
+            <p className="flex items-center gap-2 text-xs text-midnight/65">
               <QrCode size={15} />
               Mode hors ligne disponible : le message est alors encodé
               directement dans le QR, sans serveur.
@@ -220,7 +220,7 @@ export default async function SurprisePage({
                 <span className="min-w-0 truncate">
                   {item.emoji} {item.title}
                 </span>
-                <ArrowRight size={15} className="shrink-0 text-midnight/35" />
+                <ArrowRight size={15} className="shrink-0 text-midnight/65" />
               </Link>
             </li>
           ))}

@@ -44,7 +44,7 @@ export function PostCreationAd({ token, delaySeconds = 5, onReady }: PostCreatio
   return (
     <div className="mt-4 rounded-2xl border border-midnight/10 bg-white p-4">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-xs font-semibold text-midnight/60">
+        <p className="text-xs font-semibold text-midnight/65">
           {waiting ? (
             <>
               Téléchargement disponible dans{" "}
@@ -54,7 +54,7 @@ export function PostCreationAd({ token, delaySeconds = 5, onReady }: PostCreatio
             <strong className="text-midnight">Téléchargement débloqué</strong>
           )}
         </p>
-        <span className="text-[0.62rem] font-bold uppercase tracking-wider text-midnight/35">
+        <span className="text-[0.62rem] font-bold uppercase tracking-wider text-midnight/65">
           Finance le service
         </span>
       </div>

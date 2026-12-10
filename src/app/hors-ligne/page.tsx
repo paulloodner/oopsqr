@@ -31,7 +31,7 @@ export default function OfflineDecoderPage() {
         <h1 className="mt-6 font-display text-3xl font-extrabold">
           Relire une séquence hors ligne
         </h1>
-        <p className="mt-2 text-sm leading-relaxed text-midnight/60">
+        <p className="mt-2 text-sm leading-relaxed text-midnight/65">
           Une image ne tient pas dans un QR unique : OOPSQR la découpe en
           plusieurs trames. Colle ici les textes scannés, dans n’importe quel
           ordre — l’image est reconstituée et déchiffrée sur cet appareil.

@@ -28,14 +28,14 @@ export function SurpriseCard({ surprise }: SurpriseCardProps) {
         </span>
       </div>
       <h3 className="mt-3 text-lg leading-tight">{surprise.title}</h3>
-      <p className="text-xs leading-relaxed text-midnight/55">{surprise.description}</p>
+      <p className="text-xs leading-relaxed text-midnight/65">{surprise.description}</p>
       <div className="mt-3 rounded-xl bg-white/75 p-2.5">
         <p className="line-clamp-2 whitespace-pre-line font-display text-[0.8rem] font-bold leading-snug text-midnight/75">
           {surprise.text}
         </p>
       </div>
       <div className="mt-3 flex items-center justify-between text-[0.7rem] font-bold">
-        <span className="text-midnight/40">QR personnalisable</span>
+        <span className="text-midnight/65">QR personnalisable</span>
         <span className="inline-flex items-center gap-1 text-violet-deep">
           Utiliser <ArrowRight size={13} />
         </span>
