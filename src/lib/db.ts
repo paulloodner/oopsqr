@@ -2,7 +2,7 @@ import { neon } from "@neondatabase/serverless";
 
 import { randomId } from "./validation";
 import { SEED_SURPRISES } from "./seed-surprises";
-import { metadataPurgeCutoff } from "./retention";
+import { BASE_RETENTION_DAYS, metadataPurgeCutoff } from "./retention";
 import type {
   AdminStats,
   Creation,
@@ -69,6 +69,16 @@ function ensureSchema(): Promise<void> {
           reportReason TEXT,
           status TEXT NOT NULL DEFAULT 'active'
         )`;
+      // Compteur d'extensions : la règle « une seule extension » est verrouillée
+      // en base (`extensions < 1` dans le UPDATE) plutôt que déduite de la date
+      // d'expiration — une déduction se rouvre avec le temps.
+      await sql`ALTER TABLE creations ADD COLUMN IF NOT EXISTS extensions INTEGER NOT NULL DEFAULT 0`;
+      // Rattrapage des extensions posées avant l'existence du compteur : une
+      // expiration au-delà de la durée de base vient forcément d'une extension.
+      await sql`
+        UPDATE creations SET extensions = 1
+        WHERE extensions = 0
+          AND expiresAt > createdAt + ${BASE_RETENTION_DAYS} * INTERVAL '1 day' + INTERVAL '5 minutes'`;
       await sql`CREATE INDEX IF NOT EXISTS idx_creations_expires ON creations(expiresAt)`;
       await sql`CREATE INDEX IF NOT EXISTS idx_creations_status ON creations(status)`;
       await sql`
@@ -160,6 +170,7 @@ function rowToCreation(row: any): Creation {
     reportedAt: row.reportedat ?? row.reportedAt ? iso(row.reportedat ?? row.reportedAt) : null,
     reportReason: row.reportreason ?? row.reportReason ?? null,
     status: row.status,
+    extensions: Number(row.extensions ?? 0),
   };
 }
 
@@ -256,10 +267,15 @@ export const db = {
    */
   async extendCreation(id: string, days: number): Promise<string | null> {
     await ensureSchema();
+    // Le verrou est le compteur `extensions` : une seule extension possible,
+    // quel que soit le temps écoulé. La fenêtre sur expiresAt reste en second
+    // rideau (une extension ne peut repousser l'échéance que de `days`).
     const res = await sql`
       UPDATE creations
-      SET expiresAt = GREATEST(expiresAt, now()) + ${days} * INTERVAL '1 day'
-      WHERE id = ${id} AND status = 'active' AND expiresAt <= ${new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString()}
+      SET expiresAt = GREATEST(expiresAt, now()) + ${days} * INTERVAL '1 day',
+          extensions = extensions + 1
+      WHERE id = ${id} AND status = 'active' AND extensions < 1
+        AND expiresAt <= ${new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString()}
       RETURNING expiresAt`;
     if (!Array.isArray(res) || res.length === 0) return null;
     // Le driver peut renvoyer les colonnes en minuscules (`expiresat`) : les

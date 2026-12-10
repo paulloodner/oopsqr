@@ -18,13 +18,38 @@ test("hasValidImageMagic : vérifie la signature réelle du fichier", () => {
   assert.equal(hasValidImageMagic(PNG, "image/jpeg"), false);
 });
 
-test("clientIp : première IP de x-forwarded-for, sinon x-real-ip", () => {
+test("clientIp : dernier saut de x-forwarded-for, sinon x-real-ip", () => {
+  // Le dernier saut est celui ajouté par le proxy de confiance : la première
+  // valeur (celle du client) ne doit jamais servir de clé de rate-limit.
   const req = new Request("https://x.test", {
     headers: { "x-forwarded-for": "203.0.113.5, 10.0.0.1" },
   });
-  assert.equal(clientIp(req), "203.0.113.5");
+  assert.equal(clientIp(req), "10.0.0.1");
   const req2 = new Request("https://x.test", { headers: { "x-real-ip": "198.51.100.9" } });
   assert.equal(clientIp(req2), "198.51.100.9");
+});
+
+test("clientIp : un X-Forwarded-For fabriqué par le client ne change pas la clé", () => {
+  // Régression : avec la première valeur comme clé, un attaquant faisant varier
+  // son XFF remettait tous les quotas à zéro (prouvé en production).
+  const spoofed = new Request("https://x.test", {
+    headers: { "x-forwarded-for": "1.2.3.4, 203.0.113.9" },
+  });
+  const clean = new Request("https://x.test", {
+    headers: { "x-forwarded-for": "9.9.9.9, 203.0.113.9" },
+  });
+  assert.equal(clientIp(spoofed), clientIp(clean));
+  assert.equal(clientIp(spoofed), "203.0.113.9");
+});
+
+test("clientIp : cf-connecting-ip prime sur x-forwarded-for", () => {
+  const req = new Request("https://x.test", {
+    headers: {
+      "cf-connecting-ip": "198.51.100.42",
+      "x-forwarded-for": "1.2.3.4, 203.0.113.9",
+    },
+  });
+  assert.equal(clientIp(req), "198.51.100.42");
 });
 
 test("hasSameOrigin : accepte les clients sans Origin, refuse une origine tierce", () => {

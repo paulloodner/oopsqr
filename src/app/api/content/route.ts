@@ -2,7 +2,7 @@ import { db } from "@/lib/db";
 import { ENCRYPTED_MIME } from "@/lib/types";
 import { BASE_RETENTION_DAYS } from "@/lib/retention";
 import { sanitizeCaption, sanitizeEmoji, sanitizeText } from "@/lib/validation";
-import { hasSameOrigin, hasValidImageMagic, publicOrigin, rateKey } from "@/lib/request";
+import { hasSameOrigin, hasValidImageMagic, bodyTooLarge, publicOrigin, rateKey } from "@/lib/request";
 import { NextResponse, type NextRequest } from "next/server";
 
 export const dynamic = "force-dynamic";
@@ -10,6 +10,8 @@ export const dynamic = "force-dynamic";
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 /** Poids maximal d'un blob chiffré (l'ajout GCM est négligeable). */
 const MAX_ENCRYPTED_BYTES = 8 * 1024 * 1024;
+/** Corps multipart maximal (blob chiffré + champs + overhead de bordure). */
+const MAX_BODY_BYTES = 9 * 1024 * 1024;
 const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/;
 
 export async function POST(req: NextRequest) {
@@ -22,6 +24,11 @@ export async function POST(req: NextRequest) {
       { error: "rate_limited", message: "Trop de créations. Réessaie dans une heure." },
       { status: 429 }
     );
+  }
+
+  // Taille vérifiée AVANT le parse : formData() lit tout le corps en mémoire.
+  if (bodyTooLarge(req, MAX_BODY_BYTES)) {
+    return NextResponse.json({ error: "payload_trop_lourd" }, { status: 413 });
   }
 
   let form: FormData;

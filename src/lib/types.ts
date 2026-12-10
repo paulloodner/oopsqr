@@ -30,6 +30,12 @@ export interface Creation {
   reportedAt: string | null;
   reportReason: string | null;
   status: CreationStatus;
+  /**
+   * Nombre d'extensions consommées (0 ou 1). Compteur en base : la règle
+   * « une seule extension » ne doit jamais être déduite de la durée de vie
+   * restante — une déduction se rouvre avec le temps (voir retention.ts).
+   */
+  extensions: number;
   /** Présence d'une image, exposée par les lectures allégées (sans base64). */
   hasImage?: boolean;
 }

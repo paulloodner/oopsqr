@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
 import { isAdmin } from "@/lib/admin-auth";
-import { hasSameOrigin } from "@/lib/request";
+import { bodyTooLarge, hasSameOrigin } from "@/lib/request";
 import { sanitizeEmoji, sanitizeLine, sanitizeText } from "@/lib/validation";
 import { MAX_TEXT_LENGTH } from "@/lib/types";
 import { invalidateSurprises } from "@/lib/surprises";
@@ -52,6 +52,10 @@ export async function POST(req: NextRequest) {
   }
   if (!hasSameOrigin(req)) {
     return NextResponse.json({ error: "origine_invalide" }, { status: 403 });
+  }
+  // Corps vérifié avant le parse : req.json() lit tout en mémoire.
+  if (bodyTooLarge(req, 64 * 1024)) {
+    return NextResponse.json({ error: "payload_trop_lourd" }, { status: 413 });
   }
   let body: SurprisePayload;
   try {

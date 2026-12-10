@@ -61,3 +61,17 @@ export function twitterCard(input: { title: string; description: string; image?:
     images: [input.image ?? OG_IMAGE.url],
   };
 }
+
+/**
+ * Sérialise un objet en JSON-LD sûr pour l'intérieur d'une balise `<script>`.
+ *
+ * `JSON.stringify` n'échappe pas `<` : un titre contenant `</script>` referme
+ * la balise et le reste devient du HTML exécutable (XSS stocké). Les séquences
+ * `\u003c` / `\u003e` sont des équivalents JSON exacts de `<` / `>` : le
+ * parseur JSON du moteur de recherche retrouve la valeur d'origine.
+ */
+export function jsonLd(value: unknown): string {
+  return JSON.stringify(value)
+    .replace(/</g, "\\u003c")
+    .replace(/>/g, "\\u003e");
+}

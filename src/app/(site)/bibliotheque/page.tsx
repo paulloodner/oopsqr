@@ -5,7 +5,7 @@ import { getCachedSurprises } from "@/lib/surprises";
 import { LibraryExplorer } from "@/components/LibraryExplorer";
 import { MemeShowcase } from "@/components/MemeShowcase";
 import { AdSlot } from "@/components/AdSlot";
-import { openGraph } from "@/lib/seo";
+import { jsonLd, openGraph } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -114,7 +114,7 @@ export default async function LibraryPage({
 
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbJsonLd) }}
       />
     </main>
   );

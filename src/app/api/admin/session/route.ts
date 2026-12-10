@@ -5,7 +5,7 @@ import {
   signAdminToken,
 } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
-import { hasSameOrigin, rateKey } from "@/lib/request";
+import { bodyTooLarge, hasSameOrigin, rateKey } from "@/lib/request";
 import { NextResponse, type NextRequest } from "next/server";
 
 export const dynamic = "force-dynamic";
@@ -19,6 +19,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "rate_limited" }, { status: 429 });
   }
 
+  // Corps vérifié avant le parse : req.json() lit tout en mémoire.
+  if (bodyTooLarge(req, 64 * 1024)) {
+    return NextResponse.json({ error: "payload_trop_lourd" }, { status: 413 });
+  }
   let body: { password?: string };
   try {
     body = await req.json();

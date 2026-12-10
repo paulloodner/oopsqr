@@ -291,21 +291,28 @@ public/sw.js           service worker Monetag (poussé par la régie, non utilis
 
 ## 8. Compression & performance
 
-### Texte (gzip, pas de brotli)
+### Texte : Brotli (via Cloudflare), gzip en repli
 
-Next.js ne compresse qu'en **gzip** (doc `node_modules/next/dist/docs/.../compress.md`) ;
-Render ne branche pas Brotli devant. C'est une **limite de la plateforme**, pas du
-projet — mesures sur HTML en production :
+Un proxy **Cloudflare** est devant Render : il sert du **Brotli** quand le client
+l'accepte (`Content-Encoding: br`), sinon gzip (et Next.js garde son gzip côté
+origin). Le Brotli n'est donc PAS une limite du projet — en revanche il ne
+s'applique **qu'aux réponses passées par Cloudflare** ; un accès direct à l'origin
+Render resterait en gzip.
 
-| Page | gzip | brut | gain |
-| --- | --- | --- | --- |
-| `/` | 19,1 Ko | 139,3 Ko | −86 % |
-| `/creer` | 14,8 Ko | 67,0 Ko | −78 % |
-| `/bibliotheque` | 15,6 Ko | 106,1 Ko | −85 % |
-| fiche mème | 10,5 Ko | 69,1 Ko | −85 % |
+Mesures sur `/` (HTML, prod) :
 
-JS/CSS/fonts : 15 ≈ 289 Ko gzip (dont react-dom/scheduler ≈ 128 Ko — socle
-React non compressible plus bas, lucide tree-shaké, jsPDF en import dynamique).
+| Encodage | Taille | vs brut |
+| --- | --- | --- |
+| brut (`identity`) | 142,6 Ko | — |
+| gzip | 19,6 Ko | −86 % |
+| **brotli** | **16,4 Ko** | **−88 %** |
+
+Autres pages (gzip) : `/creer` 14,8 Ko, `/bibliotheque` 15,6 Ko, fiche mème
+10,5 Ko. JS/CSS/fonts ≈ 289 Ko gzip (dont react-dom/scheduler ≈ 128 Ko — socle
+React, lucide tree-shaké, jsPDF en import dynamique).
+
+> Pour mesurer : `curl -H "Accept-Encoding: br" -H "Accept-Encoding: gzip" …`
+> — curl n'envoie `br` que si on le demande explicitement.
 
 ### Images
 

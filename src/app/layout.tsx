@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Outfit } from "next/font/google";
 import "./globals.css";
 import { AdNotice } from "@/components/AdNotice";
-import { OG_IMAGE, OG_LOCALE, SITE_NAME } from "@/lib/seo";
+import { jsonLd, OG_IMAGE, OG_LOCALE, SITE_NAME } from "@/lib/seo";
 
 // Polices auto-hébergées via next/font : plus aucune requête vers Google
 // Fonts au premier affichage (vie privée + performance, pas de CSS bloquante).
@@ -69,7 +69,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <AdNotice />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+          dangerouslySetInnerHTML={{ __html: jsonLd(websiteJsonLd) }}
         />
       </body>
     </html>

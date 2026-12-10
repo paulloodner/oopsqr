@@ -6,7 +6,7 @@ import { SurpriseCard } from "@/components/SurpriseCard";
 import { MiniCreator } from "@/components/MiniCreator";
 import { AdSlot } from "@/components/AdSlot";
 import { METADATA_RETENTION_DAYS } from "@/lib/retention";
-import { openGraph } from "@/lib/seo";
+import { jsonLd, openGraph } from "@/lib/seo";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { HeroMotion } from "@/components/motion/HeroMotion";
 
@@ -369,7 +369,7 @@ export default async function HomePage() {
         </ScrollReveal>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+          dangerouslySetInnerHTML={{ __html: jsonLd(faqJsonLd) }}
         />
       </section>
 

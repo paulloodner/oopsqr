@@ -5,7 +5,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { ArrowRight, Download, QrCode } from "lucide-react";
 import { MEMES, memeById } from "@/lib/memes";
-import { openGraph, twitterCard } from "@/lib/seo";
+import { jsonLd, openGraph, twitterCard } from "@/lib/seo";
 import { AdSlot } from "@/components/AdSlot";
 import {
   QR_PAYLOAD_BUDGET,
@@ -270,7 +270,7 @@ export default async function MemePage({
       </article>      <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+          __html: jsonLd({
             "@context": "https://schema.org",
             "@type": "Article",
             headline: meme.title,
@@ -287,7 +287,7 @@ export default async function MemePage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+          __html: jsonLd({
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
             itemListElement: [

@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { hasSameOrigin, rateKey } from "@/lib/request";
+import { bodyTooLarge, hasSameOrigin, rateKey } from "@/lib/request";
 import { NextResponse, type NextRequest } from "next/server";
 
 export const dynamic = "force-dynamic";
@@ -19,6 +19,10 @@ export async function POST(req: NextRequest) {
     return new NextResponse(null, { status: 429 });
   }
 
+  // Corps vérifié avant le parse : req.json() lit tout en mémoire.
+  if (bodyTooLarge(req, 64 * 1024)) {
+    return new NextResponse(null, { status: 413 });
+  }
   let payload: unknown;
   try {
     payload = await req.json();

@@ -6,7 +6,7 @@ import { db } from "@/lib/db";
 import { buildQrSvg } from "@/lib/qr-render";
 import { categoryMeta } from "@/components/category-meta";
 import { AdSlot } from "@/components/AdSlot";
-import { openGraph, twitterCard } from "@/lib/seo";
+import { jsonLd, openGraph, twitterCard } from "@/lib/seo";
 
 /**
  * Page dédiée à chaque surprise de la bibliothèque.
@@ -93,7 +93,7 @@ export default async function SurprisePage({
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://oopsqr.onrender.com").replace(/\/$/, "");
   const pageUrl = `${siteUrl}/bibliotheque/${surprise.id}`;
 
-  const jsonLd = {
+  const articleJsonLd = {
     "@context": "https://schema.org",
     "@type": "Article",
     headline: surprise.title,
@@ -243,11 +243,11 @@ export default async function SurprisePage({
 
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(articleJsonLd) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumb) }}
       />
     </main>
   );

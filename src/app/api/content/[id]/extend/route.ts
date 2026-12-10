@@ -5,7 +5,6 @@ import {
   MAX_EXTENSIONS,
   MAX_RETENTION_DAYS,
   canExtend,
-  extensionsUsed,
   retentionAfterExtension,
 } from "@/lib/retention";
 import { hasSameOrigin, rateKey } from "@/lib/request";
@@ -47,20 +46,22 @@ export async function POST(
     return NextResponse.json({ ok: false, error: "introuvable" }, { status: 404 });
   }
 
-  // Nombre d'extensions déjà consommées, déduit de la durée de vie restante.
+  // Nombre d'extensions déjà consommées : le compteur en base fait foi.
+  // `canExtend(daysLeft)` reste en filet pour les rares lignes antérieures au
+  // compteur que le rattrapage d'ensureSchema aurait pu manquer.
   const daysLeft = Math.max(
     0,
     Math.ceil((new Date(creation.expiresAt).getTime() - Date.now()) / 86_400_000)
   );
 
-  if (!canExtend(daysLeft)) {
+  if (creation.extensions >= MAX_EXTENSIONS || !canExtend(daysLeft)) {
     return NextResponse.json(
       { ok: false, error: "deja_prolonge", message: "Ce QR est déjà à 30 jours." },
       { status: 409 }
     );
   }
 
-  const target = retentionAfterExtension(extensionsUsed(daysLeft) + 1);
+  const target = retentionAfterExtension(creation.extensions + 1);
   const extended = await db.extendCreation(id, EXTENSION_DAYS);
   if (!extended) {
     // La garde SQL a refusé : une autre requête a déjà prolongé cette

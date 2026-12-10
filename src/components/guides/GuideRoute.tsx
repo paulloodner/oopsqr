@@ -8,7 +8,7 @@ import {
   howToJsonLd,
   type Guide,
 } from "@/lib/guides";
-import { openGraph, twitterCard } from "@/lib/seo";
+import { jsonLd, openGraph, twitterCard } from "@/lib/seo";
 
 /**
  * Modèle commun aux pages de guide. Chaque guide a son fichier de route, mais
@@ -41,15 +41,15 @@ export function GuideRoute({ slug }: { slug: string }) {
       <GuideBody guide={guide} related={related} />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(howToJsonLd(guide, siteUrl)) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(howToJsonLd(guide, siteUrl)) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(guide)) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(faqJsonLd(guide)) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd(guide, siteUrl)) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbJsonLd(guide, siteUrl)) }}
       />
     </>
   );
