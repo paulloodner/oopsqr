@@ -39,7 +39,7 @@ export function AdSenseSlot({
 
   return (
     <aside
-      className={`ad-slot ${className}`}
+      className={`ad-slot ad-slot--filled ${className}`}
       data-variant={variant}
       aria-label="Publicité"
       style={{ minHeight }}

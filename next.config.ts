@@ -24,13 +24,15 @@ const nextConfig: NextConfig = {
       "form-action 'self'",
       "frame-ancestors 'self'",
       "object-src 'none'",
-      `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://bauval.org https://*.adsterra.com https://pagead2.googlesyndication.com https://*.highperformanceformat.com https://*.pubads.live https://nap5k.com https://dd133.com`,
+      `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://bauval.org https://*.adsterra.com https://pagead2.googlesyndication.com https://*.highperformanceformat.com https://*.pubads.live https://dd133.com`,
       "style-src 'self' 'unsafe-inline' https:",
       "img-src 'self' data: blob: https:",
-      "font-src 'self' data:",
+      // fonts.gstatic.com : uniquement pour les créatives publicitaires
+      // (Roboto), qui sinon échouent en violation CSP dans leurs iframes.
+      "font-src 'self' data: https://fonts.gstatic.com",
       "connect-src 'self' https:",
       "frame-src https://bauval.org https://*.adsterra.com https://*.highperformanceformat.com https://*.pubads.live https://googleads.g.doubleclick.net https://tpc.googlesyndication.com",
-      "worker-src 'self' blob: https://5gvci.com https://nap5k.com",
+      "worker-src 'self' blob: https://5gvci.com",
       "report-uri /api/csp-report",
     ].join("; ");
 

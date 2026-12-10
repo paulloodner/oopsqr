@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import type { Surprise } from "@/lib/types";
+import { matchesSearch } from "@/lib/search";
 import { categoryMeta as styleFor } from "@/components/category-meta";
 import { AdSlot } from "@/components/AdSlot";
 
@@ -36,14 +37,10 @@ export function LibraryExplorer({
   const [preview, setPreview] = useState<Surprise | null>(null);
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
     return surprises.filter(
       (s) =>
         (!category || s.category === category) &&
-        (!q ||
-          s.title.toLowerCase().includes(q) ||
-          s.description.toLowerCase().includes(q) ||
-          s.text.toLowerCase().includes(q))
+        matchesSearch(query, s.title, s.description, s.text, s.category)
     );
   }, [surprises, category, query]);
 

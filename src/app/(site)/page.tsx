@@ -202,6 +202,7 @@ export default async function HomePage() {
                       width={meme.thumbWidth ?? meme.width}
                       height={meme.thumbHeight ?? meme.height}
                       loading="lazy"
+                      fetchPriority="low"
                       decoding="async"
                       className="aspect-square w-full bg-white object-cover"
                     />

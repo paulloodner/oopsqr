@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /**
  * Bannière native (format discret, pas de popunder ni de push).
@@ -24,6 +24,24 @@ export function AdsterraSlot({
   className?: string;
   minHeight?: number;
 }) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [filled, setFilled] = useState(false);
+
+  // Tant que la régie n'a rien mis dans le conteneur, l'emplacement reste
+  // invisible (espace réservé sans cadre ni libellé) : un cadre pointillé
+  // vide donne l'impression d'un site cassé, surtout dans le pli mobile.
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const check = () => {
+      if (el.childElementCount > 0) setFilled(true);
+    };
+    check();
+    const obs = new MutationObserver(check);
+    obs.observe(el, { childList: true, subtree: true });
+    return () => obs.disconnect();
+  }, []);
+
   useEffect(() => {
     if (document.querySelector(`script[data-oopsqr-adsterra="${container}"]`)) return;
     const s = document.createElement("script");
@@ -59,12 +77,12 @@ export function AdsterraSlot({
 
   return (
     <aside
-      className={`ad-slot ${className}`}
+      className={`ad-slot${filled ? " ad-slot--filled" : ""} ${className}`}
       aria-label="Publicité"
       style={{ minHeight }}
     >
       <span className="ad-slot__tag">Publicité</span>
-      <div id={container} />
+      <div id={container} ref={containerRef} />
     </aside>
   );
 }

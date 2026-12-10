@@ -49,6 +49,8 @@ export function MemeShowcase() {
                   width={meme.thumbWidth ?? meme.width}
                   height={meme.thumbHeight ?? meme.height}
                   loading="lazy"
+                  fetchPriority="low"
+                  decoding="async"
                   className="aspect-square w-full bg-white object-cover"
                 />
                 <span className="flex flex-1 flex-col p-4">

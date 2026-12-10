@@ -84,7 +84,7 @@ export const LEGAL = {
       id: "monetag",
       role:
         "Régie publicitaire (bannières natives, financement du service gratuit). " +
-        "Domaines réellement contactés : nap5k.com (script), bauval.org et " +
+        "Domaines réellement contactés : bauval.org et " +
         "cdn.storageimagedisplay.com (créations).",
       name: "Monetag",
       address:

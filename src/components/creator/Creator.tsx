@@ -18,6 +18,7 @@ import {
   WifiOff,
 } from "lucide-react";
 import type { Surprise } from "@/lib/types";
+import { matchesSearch } from "@/lib/search";
 import { memeById } from "@/lib/memes";
 import {
   buildQrSvg,
@@ -246,14 +247,10 @@ export function Creator({
   }, [surprises]);
 
   const filtered = useMemo(() => {
-    const q = query.toLowerCase().trim();
     return surprises.filter(
       (s) =>
         (category === "Toutes" || s.category === category) &&
-        (!q ||
-          s.title.toLowerCase().includes(q) ||
-          s.description.toLowerCase().includes(q) ||
-          s.text.toLowerCase().includes(q))
+        matchesSearch(query, s.title, s.description, s.text, s.category)
     );
   }, [surprises, query, category]);
 
