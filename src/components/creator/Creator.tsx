@@ -11,11 +11,13 @@ import {
   ImagePlus,
   Link2,
   Loader2,
+  Maximize2,
   Palette,
   RefreshCw,
   ShieldCheck,
   QrCode,
   WifiOff,
+  X,
 } from "lucide-react";
 import type { Surprise } from "@/lib/types";
 import { matchesSearch } from "@/lib/search";
@@ -59,7 +61,13 @@ import {
   OFFLINE_IMAGE_MAX_BYTES,
   type ImageSequence,
 } from "@/lib/qr-sequence";
-import { describeQrImage, type QrAttempt } from "@/lib/qr-image";
+import {
+  describeQrImage,
+  payloadLength,
+  qrMinPrintWidthCm,
+  QR_BYTE_CAPACITIES_L,
+  type QrAttempt,
+} from "@/lib/qr-image";
 
 type Mode = "connected" | "offline";
 type Source = "library" | "text" | "image";
@@ -84,6 +92,14 @@ interface CreatedContent {
 }
 
 const MAX_TEXT = 1200;
+
+/**
+ * En dessous de ces seuils, un QR unique ne contient plus qu'une vignette
+ * floue (176 px mesurés sur une photo 1080 px) : on bascule sur la séquence,
+ * qui préserve la résolution. Voir la décision dans l'effet image ci-après.
+ */
+const SINGLE_QR_MIN_SIDE = 256;
+const SINGLE_QR_MIN_QUALITY = 0.55;
 
 function Signature(parts: unknown[]): string {
   return JSON.stringify(parts);
@@ -114,6 +130,22 @@ export function Creator({
   const [sequence, setSequence] = useState<ImageSequence | null>(null);
   const [sequenceNote, setSequenceNote] = useState("");
   const [sequenceBusy, setSequenceBusy] = useState(false);
+  const [sequenceFullscreen, setSequenceFullscreen] = useState(false);
+
+  // Plein écran de séquence : Échap pour fermer, pas de scroll derrière.
+  useEffect(() => {
+    if (!sequenceFullscreen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSequenceFullscreen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [sequenceFullscreen]);
   /**
    * Image tenant dans UN SEUL QR standard. C'est la voie préférée : le QR est
    * lisible par n'importe quelle application. `null` = on retombe sur la
@@ -394,11 +426,27 @@ export function Creator({
           image.height
         );
         if (cancelled) return;
-        if (single && single.usable) {
+        // Un QR unique n'est retenu que s'il reste LISIBLE : en dessous de
+        // 256 px ou d'une qualité de 0,55, l'image devient une bouillie
+        // floue (176 px mesurés sur une photo 1080 px). On bascule alors sur
+        // la séquence, qui conserve une vraie résolution — le destinataire
+        // la scanne avec la caméra du décodeur, sans copier-coller.
+        const singleReadable =
+          single !== null &&
+          single.usable &&
+          single.attempt.side >= SINGLE_QR_MIN_SIDE &&
+          single.attempt.quality >= SINGLE_QR_MIN_QUALITY;
+        if (singleReadable && single) {
           setSequence(null);
           setSingleQr({ data: single.dataUrl, attempt: single.attempt });
+          // Largeur minimale d'impression (le QR unique image est un version
+          // ~40 très dense : illisible à l'écran en petit, fragile en print
+          // trop petit). On l'affiche au lieu de le laisser découvrir.
+          const payloadChars = payloadLength(single.attempt.bytes);
+          const versionIdx = QR_BYTE_CAPACITIES_L.findIndex((c) => c >= payloadChars);
+          const modules = versionIdx >= 0 ? 21 + 4 * versionIdx : 177;
           setSequenceNote(
-            `${describeQrImage(single.attempt)} · ${describeCompression(image.sourceBytes, single.attempt.bytes)}`
+            `${describeQrImage(single.attempt)} · ${describeCompression(image.sourceBytes, single.attempt.bytes)} · à imprimer à au moins ${qrMinPrintWidthCm(modules)} cm de large`
           );
           return;
         }
@@ -427,7 +475,7 @@ export function Creator({
         setSequence(built);
         setSequenceNote(
           single
-            ? `1 QR donnerait ${describeQrImage(single.attempt)} — qualité insuffisante, séquence utilisée`
+            ? `1 seul QR donnerait ${describeQrImage(single.attempt)} — trop petit pour être net : séquence utilisée. Fais-la scanner par la caméra du décodeur (page « Hors ligne »), en plein écran ou imprimée.`
             : describeCompression(image.sourceBytes, compressed.bytes)
         );
       } catch {
@@ -654,7 +702,9 @@ export function Creator({
     return text ? { ...qrInput, data: text } : qrInput;
   };
   const frameFileName = (extension: string) =>
-    `oopsqr-trame-${frameIndexRef.current + 1}-sur-${sequenceFrames.length}.${extension}`;
+    singleQr
+      ? `oopsqr-image.${extension}`
+      : `oopsqr-trame-${frameIndexRef.current + 1}-sur-${sequenceFrames.length}.${extension}`;
 
   return (
     <div className="creator-layout grid grid-cols-1 gap-6 lg:grid-cols-[1fr_440px] lg:items-start">
@@ -1196,15 +1246,25 @@ export function Creator({
                   }}
                 />
               ) : sequence ? (
-                <QrSequence
-                  frames={sequenceFrames}
-                  fps={8}
-                  fg={safeColor(fg, "#17151F")}
-                  bg={safeColor(bg, "#F7F5F0")}
-                  dotStyle={dotStyle}
-                  cornerStyle={cornerStyle}
-                  indexRef={frameIndexRef}
-                />
+                <>
+                  <QrSequence
+                    frames={sequenceFrames}
+                    fps={8}
+                    fg={safeColor(fg, "#17151F")}
+                    bg={safeColor(bg, "#F7F5F0")}
+                    dotStyle={dotStyle}
+                    cornerStyle={cornerStyle}
+                    indexRef={frameIndexRef}
+                  />
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm mt-3 w-full"
+                    onClick={() => setSequenceFullscreen(true)}
+                  >
+                    <Maximize2 size={15} />
+                    Afficher en plein écran pour le scan
+                  </button>
+                </>
               ) : (
                 <div className="flex aspect-square w-full max-w-[300px] items-center justify-center rounded-xl bg-white p-6 text-center text-sm text-midnight/50">
                   {sequenceNote || "Ajoute une image pour voir le QR."}
@@ -1467,6 +1527,38 @@ export function Creator({
           logo. Teste toujours ton QR avant une impression en grand format.
         </div>
       </aside>
+
+      {sequenceFullscreen && sequence && (
+        <div
+          className="sequence-fullscreen"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Séquence de QR en plein écran, à scanner"
+        >
+          <button
+            type="button"
+            className="sequence-fullscreen__close"
+            onClick={() => setSequenceFullscreen(false)}
+            aria-label="Fermer le plein écran"
+          >
+            <X size={22} />
+          </button>
+          <QrSequence
+            big
+            frames={sequenceFrames}
+            fps={8}
+            fg="#17151F"
+            bg="#FFFFFF"
+            dotStyle={dotStyle}
+            cornerStyle={cornerStyle}
+          />
+          <p className="sequence-fullscreen__hint">
+            Fais scanner cet écran par la caméra du décodeur (page « Hors
+            ligne » du destinataire), en gardant l’écran bien éclairé. Les
+            trames se recolpent toutes seules, dans n’importe quel ordre.
+          </p>
+        </div>
+      )}
 
       {cropFile && (
         <ImageCropper

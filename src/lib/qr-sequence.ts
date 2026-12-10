@@ -17,11 +17,11 @@ import {
 } from "./qr-frames";
 
 /**
- * Poids cible de l'image en mode hors ligne. Au-delà, le scan dépasse ~15 s
- * sur un téléphone moyen : on prévient l'utilisateur plutôt que de le laisser
- * découvrir au moment du scan.
+ * Poids cible de l'image en mode hors ligne (séquence). Au-delà, le nombre de
+ * trames devient décourageant à scanner (~54 trames pour 64 Ko) : on préfère
+ * une image un peu plus compressée, mais qui se scanne en une fois.
  */
-export const OFFLINE_IMAGE_MAX_BYTES = 160_000;
+export const OFFLINE_IMAGE_MAX_BYTES = 64_000;
 
 /** Nombre de trames au-delà duquel on avertit avant de lancer le scan. */
 export const MAX_FRAMES_SOFT = 240;

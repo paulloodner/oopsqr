@@ -570,6 +570,61 @@ img {
   max-width: 300px;
 }
 
+/* Séquence en plein écran (à scanner par la caméra d'un autre téléphone) :
+   le QR doit être aussi grand que possible, contraste maximal noir/blanc. */
+.qr-sequence--big .qr-svg {
+  max-width: min(92vw, 68vh);
+}
+
+.sequence-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: #0b0a12;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 1rem;
+  overflow-y: auto;
+}
+
+.sequence-fullscreen .qr-stage {
+  background: #fff;
+}
+
+.sequence-fullscreen__close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+.sequence-fullscreen__hint {
+  max-width: 26rem;
+  text-align: center;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: rgba(247, 245, 240, 0.75);
+}
+
+.sequence-fullscreen .btn-secondary {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.sequence-fullscreen .text-midnight\/60 {
+  color: rgba(247, 245, 240, 0.7);
+}
+
 .qr-svg svg {
   display: block;
   width: 100%;

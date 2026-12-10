@@ -22,6 +22,8 @@ interface QrSequenceProps {
    * séquence en boucle (compteur bloqué sur 1-2-3).
    */
   indexRef?: React.RefObject<number>;
+  /** Grand format : QR aussi grand que possible (affichage plein écran pour scan). */
+  big?: boolean;
 }
 
 /**
@@ -41,6 +43,7 @@ export function QrSequence({
   cornerStyle,
   logo = null,
   indexRef,
+  big = false,
 }: QrSequenceProps) {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
@@ -95,7 +98,7 @@ export function QrSequence({
   if (total === 0) return null;
 
   return (
-    <div className="w-full">
+    <div className={big ? "qr-sequence--big w-full" : "w-full"}>
       <div className="qr-stage">
         {svg ? (
           <div className="qr-svg" dangerouslySetInnerHTML={{ __html: svg }} />

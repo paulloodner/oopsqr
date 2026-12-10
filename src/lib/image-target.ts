@@ -164,11 +164,16 @@ export async function compressForSingleQr(
   }
 
   const decision = pickQrTier(attempts);
-  const winner = encoded.get(`${chosen.side}:${chosen.quality}`);
+  // Le palier retourné est CELUI de la décision (le plus grand palier correct
+  // parmi les essais), pas le palier au bout de la boucle d'affinage : les
+  // deux pouvaient diverger, et `usable` décrivait alors un autre palier que
+  // celui affiché à l'utilisateur.
+  const winnerAttempt = decision.chosen ?? chosen;
+  const winner = encoded.get(`${winnerAttempt.side}:${winnerAttempt.quality}`);
   if (!winner) return null;
 
   return {
-    attempt: chosen,
+    attempt: winnerAttempt,
     dataUrl: DATA_URL_PREFIXES.webp + (await blobToBase64(winner)),
     // Sans pallier correct, l'appelant saura qu'il doit basculer sur la
     // séquence plutôt que d'afficher une vignette illisible.

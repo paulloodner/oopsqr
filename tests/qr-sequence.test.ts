@@ -132,7 +132,9 @@ test("clé de contenu : stable pour la même séquence, différente sinon", () =
 });
 
 test("cible hors ligne : cohérente avec un scan raisonnable", () => {
-  assert.equal(OFFLINE_IMAGE_MAX_BYTES, 160_000);
+  // 64 Ko ≈ 54 trames au pire : une séquence qui se scanne en une fois avec
+  // la caméra du décodeur, plutôt que 160 Ko (~134 trames) décourageants.
+  assert.equal(OFFLINE_IMAGE_MAX_BYTES, 64_000);
   const frames = estimateFrameCount(OFFLINE_IMAGE_MAX_BYTES);
   assert.ok(frames * 1 <= MAX_FRAMES_SOFT + 100);
   assert.ok(OFFLINE_IMAGE_MAX_BYTES / DEFAULT_SCAN_FPS > 0);
