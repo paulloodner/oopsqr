@@ -1088,7 +1088,7 @@ export function Creator({
                 }}
                 // 24 px de haut : en dessous, la cible tactile est trop petite
                 // pour être atteinte au doigt (WCAG 2.5.8).
-                className="mt-2 h-6 w-full accent-violet"
+                className="mt-2 h-11 w-full accent-violet"
               />
             </div>
             <div>

@@ -12,10 +12,25 @@ import { AdminSurprises } from "@/components/admin/AdminSurprises";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Administration",
-  robots: { index: false, follow: false },
-};
+/**
+ * Le titre ne doit pas fuiter sur les URL inconnues : le segment
+ * `[adminKey]` capture n'importe quel chemin à un segment, et un titre
+ * statique « Administration » s'affichait dans l'onglet des 404 publiques
+ * (constaté en audit live). Le vrai titre n'est servi que pour la vraie clé.
+ */
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ adminKey: string }>;
+}): Promise<Metadata> {
+  const { adminKey } = await params;
+  const isRealKey =
+    !!process.env.ADMIN_SECRET_PATH && adminKey === process.env.ADMIN_SECRET_PATH;
+  return {
+    title: isRealKey ? "Administration" : "Page introuvable",
+    robots: { index: false, follow: false },
+  };
+}
 
 /**
  * Tableau de bord, accessible UNIQUEMENT via le chemin secret défini par

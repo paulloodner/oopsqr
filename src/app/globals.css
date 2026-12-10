@@ -1391,6 +1391,29 @@ html > iframe {
     padding-inline: 0.35rem;
     font-size: 0.76rem;
   }
+  /* Cibles tactiles de l'éditeur et du footer : 44 px au doigt (audit live :
+     chips à 30 px, pastilles à 32 px, segmentés à 36 px mesurés). */
+  .chip,
+  .emoji-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+  }
+  .swatch {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  .color-input {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  .segmented button {
+    min-height: 2.75rem;
+  }
+  .site-footer a:not(.inline-flex) {
+    min-height: 2.75rem;
+  }
   .mode-card {
     min-height: 5.25rem;
   }

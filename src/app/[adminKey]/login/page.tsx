@@ -7,10 +7,21 @@ import { notFound } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Espace privé",
-  robots: { index: false, follow: false },
-};
+/** Même précaution que la page parente : pas de titre « Espace privé » sur
+ * les 404 publiques capturées par le segment dynamique. */
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ adminKey: string }>;
+}): Promise<Metadata> {
+  const { adminKey } = await params;
+  const isRealKey =
+    !!process.env.ADMIN_SECRET_PATH && adminKey === process.env.ADMIN_SECRET_PATH;
+  return {
+    title: isRealKey ? "Espace privé" : "Page introuvable",
+    robots: { index: false, follow: false },
+  };
+}
 
 /**
  * Connexion, accessible UNIQUEMENT via le chemin secret (ADMIN_SECRET_PATH).
