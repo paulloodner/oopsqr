@@ -26,6 +26,12 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Les sections ancrées (#comment, #questions) doivent s'arrêter SOUS le
+   header sticky (66 px), sinon leur titre est masqué par la barre. */
+section[id] {
+  scroll-margin-top: 5rem;
+}
+
 body {
   margin: 0;
   background: var(--color-cream);
@@ -1216,18 +1222,14 @@ html > iframe {
 
 .sticky-toolbar {
   position: sticky;
-  top: 3.55rem;
+  /* Header sticky = 66 px (marque portée à 44 px) : 74 px laissent passer
+     la barre juste dessous, sans chevauchement (audit live : −12 px). */
+  top: 4.6rem;
   z-index: 30;
   margin-inline: -0.15rem;
   padding: 0.65rem 0.15rem 0.35rem;
   background: rgba(247, 245, 240, 0.94);
   backdrop-filter: blur(12px);
-}
-
-@media (min-width: 768px) {
-  .sticky-toolbar {
-    top: 4rem;
-  }
 }
 
 .category-chip {
@@ -1423,9 +1425,6 @@ html > iframe {
   .mobile-nav__item {
     min-height: 3rem;
     justify-content: center;
-  }
-  .sticky-toolbar {
-    top: 3.35rem;
   }
   .category-chip {
     min-height: 2.75rem;
