@@ -202,8 +202,7 @@ export function LibraryExplorer({
                     {surprise.text}
                   </p>
                 </div>
-                <div className="mt-3 flex items-center justify-between text-[0.7rem] font-bold">
-                  <span className="text-midnight/55">Voir la blague</span>
+                <div className="mt-3 flex items-center justify-end text-[0.7rem] font-bold">
                   <span className="inline-flex items-center gap-1 text-violet-deep">
                     Ouvrir <ArrowRight size={13} />
                   </span>

@@ -47,18 +47,11 @@ export default async function CreatePage({
     <main className="mx-auto max-w-6xl px-4 py-8 md:py-12">
       <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-display text-xs font-extrabold uppercase tracking-[0.18em] text-violet-deep">
-            Sans compte · sans email · 14 jours
-          </p>
-          <h1 className="mt-2 text-4xl md:text-5xl">Crée ton QR code surprise.</h1>
+          <h1 className="text-4xl md:text-5xl">Crée ton QR code surprise.</h1>
           <p className="mt-2 max-w-xl text-sm text-midnight/55">
-            Choisis ce que la personne verra, personnalise l&apos;apparence, puis
-            télécharge ton QR prêt à imprimer.
+            Choisis le contenu, règle les couleurs et les textes, puis
+            télécharge le fichier.
           </p>
-        </div>
-        <div className="flex items-center gap-2 text-xs font-semibold text-midnight/45">
-          <span className="inline-flex h-2 w-2 rounded-full bg-lime" />
-          Aucune donnée personnelle demandée
         </div>
       </header>
 

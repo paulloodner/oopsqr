@@ -132,15 +132,15 @@ export function MiniCreator({ surprises }: MiniCreatorProps) {
     <section id="creer-rapide" className="mini-builder" aria-labelledby="mini-builder-title">
       <div className="mini-builder__head">
         <div>
-          <p className="mini-builder__eyebrow">Créateur express</p>
-          <h2 id="mini-builder-title">Ton message. Ton QR. Maintenant.</h2>
+          <p className="mini-builder__eyebrow">QR hors ligne</p>
+          <h2 id="mini-builder-title">Le QR se crée pendant que tu écris.</h2>
         </div>
-        <span className="mini-badge">100 % gratuit</span>
+        <span className="mini-badge">Gratuit</span>
       </div>
 
       <div className="mini-builder__preview">
         <div className="mb-2 flex items-center justify-between">
-          <span className="mini-label">Aperçu live</span>
+          <span className="mini-label">Aperçu en direct</span>
           <span className="mini-badge">Sans Internet</span>
         </div>
         <div className="mini-qr">
@@ -188,7 +188,7 @@ export function MiniCreator({ surprises }: MiniCreatorProps) {
             setDone(false);
             setError("");
           }}
-          placeholder="Ta blague, ton faux Wi-Fi, ton message secret…"
+          placeholder="Ta blague ou ton message secret…"
         />
         <div className="mini-meta">
           <span className={qr ? "text-midnight/50" : "text-rose"}>

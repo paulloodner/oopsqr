@@ -19,14 +19,14 @@ export function SiteFooter() {
             </span>
           </Link>
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-cream/55">
-            Des QR codes qui cachent une blague, un message ou une image. Gratuit,
-            sans compte, et un peu malicieux.
+            Des QR codes qui cachent une blague, un message ou une image. Sans
+            compte, et un peu malicieux.
           </p>
         </div>
 
         <div>
           <p className="font-display text-xs font-extrabold uppercase tracking-[0.14em] text-cream/40">
-            Le produit
+            Création
           </p>
           <ul className="mt-3 space-y-2 text-sm">
             <li>
@@ -46,7 +46,7 @@ export function SiteFooter() {
 
         <div>
           <p className="font-display text-xs font-extrabold uppercase tracking-[0.14em] text-cream/40">
-            Infos
+            Informations
           </p>
           <ul className="mt-3 space-y-2 text-sm">
             <li>

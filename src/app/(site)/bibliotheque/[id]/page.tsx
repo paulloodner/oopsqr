@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, QrCode, Sparkles } from "lucide-react";
+import { ArrowRight, QrCode } from "lucide-react";
 import { db } from "@/lib/db";
 import { buildQrSvg } from "@/lib/qr-render";
 import { categoryMeta } from "@/components/category-meta";
@@ -192,7 +192,6 @@ export default async function SurprisePage({
               href={`/creer?surprise=${encodeURIComponent(surprise.id)}`}
               className="btn btn-violet"
             >
-              <Sparkles size={17} />
               Personnaliser et créer mon QR
               <ArrowRight size={17} />
             </Link>

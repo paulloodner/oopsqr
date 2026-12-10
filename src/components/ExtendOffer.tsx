@@ -109,7 +109,7 @@ export function ExtendOffer({ id, daysLeft, onExtended }: ExtendOfferProps) {
             onClick={startAdView}
           >
             {busy ? <Loader2 size={14} className="animate-spin" /> : <Clock3 size={14} />}
-            {waiting ? "Patientez" : busy ? "Envoi…" : "Voir la pub"}
+            {waiting ? "En cours…" : busy ? "Envoi…" : "Voir la pub"}
           </button>
         )}
       </div>

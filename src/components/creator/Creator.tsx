@@ -14,7 +14,7 @@ import {
   Palette,
   RefreshCw,
   ShieldCheck,
-  Sparkles,
+  QrCode,
   WifiOff,
 } from "lucide-react";
 import type { Surprise } from "@/lib/types";
@@ -668,7 +668,7 @@ export function Creator({
             <span className="step-dot">01</span>
             <div>
               <h2>Choisis ta surprise</h2>
-              <p>Bibliothèque, message libre ou image. Tout est permis (ou presque).</p>
+              <p>Depuis la bibliothèque, un texte libre ou une de tes images.</p>
             </div>
           </div>
 
@@ -901,7 +901,7 @@ export function Creator({
             <span className="step-dot">02</span>
             <div>
               <h2>Personnalise ton QR</h2>
-              <p>Trois clics suffisent. Le contraste est vérifié automatiquement.</p>
+              <p>Couleurs, formes et textes ajoutés sur le QR.</p>
             </div>
           </div>
 
@@ -1339,7 +1339,7 @@ export function Creator({
                   </>
                 ) : (
                   <>
-                    <Sparkles size={16} />
+                    <QrCode size={16} />
                     Générer mon QR code
                   </>
                 )}
@@ -1464,7 +1464,7 @@ export function Creator({
         <div className="rounded-2xl border border-midnight/10 bg-white p-4 text-xs leading-relaxed text-midnight/55">
           <strong className="mb-1 flex items-center gap-1.5 font-display text-sm text-midnight">
             <ShieldCheck size={16} className="text-violet-deep" />
-            Garantie lisibilité
+            Lisibilité vérifiée
           </strong>
           Zone de silence incluse, contraste vérifié et niveau de correction adapté au
           logo. Teste toujours ton QR avant une impression en grand format.

@@ -38,7 +38,7 @@ export const metadata: Metadata = {
     template: "%s · OOPSQR",
   },
   description:
-    "Crée gratuitement un QR code qui révèle une blague, une image ou un message secret après le scan. Sans inscription, prêt en 10 secondes.",
+    "Crée gratuitement un QR code qui révèle une blague, une image ou un message secret après le scan. Sans inscription.",
   applicationName: "OOPSQR",
   icons: {
     icon: [{ url: "/icon.png", sizes: "512x512", type: "image/png" }],
@@ -50,7 +50,7 @@ export const metadata: Metadata = {
     locale: OG_LOCALE,
     title: 'OOPSQR — Le QR code qui cache une surprise',
     description:
-      'Une blague, un message secret ou une image cachée derrière un QR code. Gratuit, sans compte, en 10 secondes.',
+      'Une blague, un message secret ou une image cachée derrière un QR code. Gratuit et sans compte.',
     images: [OG_IMAGE],
   },
 };

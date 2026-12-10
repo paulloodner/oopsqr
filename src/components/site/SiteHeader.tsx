@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Sparkles } from "lucide-react";
 
 export function SiteHeader() {
   return (
@@ -27,7 +26,6 @@ export function SiteHeader() {
 
         <div className="flex items-center gap-2">
           <span className="hidden items-center gap-1 rounded-full border border-lime/30 bg-lime/10 px-2.5 py-1 text-[0.62rem] font-bold uppercase tracking-wider text-lime sm:inline-flex md:hidden">
-            <Sparkles size={11} />
             Gratuit
           </span>
           <Link href="/creer" className="btn btn-primary btn-sm hidden md:inline-flex">

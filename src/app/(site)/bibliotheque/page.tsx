@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, Dices, Sparkles } from "lucide-react";
+import { ArrowRight, Dices } from "lucide-react";
 import { getCachedSurprises } from "@/lib/surprises";
 import { LibraryExplorer } from "@/components/LibraryExplorer";
 import { MemeShowcase } from "@/components/MemeShowcase";
@@ -66,15 +66,14 @@ export default async function LibraryPage({
       <header className="mt-5 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="font-display text-xs font-extrabold uppercase tracking-[0.18em] text-violet-deep">
-            <Sparkles size={13} className="mr-1 inline" />
             {surprises.length} surprises prêtes à l&apos;emploi
           </p>
           <h1 className="mt-2 text-4xl md:text-6xl">
               Blagues et messages à cacher dans un QR code
             </h1>
           <p className="mt-3 max-w-xl text-sm leading-relaxed text-midnight/55 md:text-base">
-            Cherche par thème, ouvre un aperçu rapide, puis transforme la surprise
-            en QR code personnalisé. Sans inscription.
+            Cherche par thème ou ouvre un aperçu, puis crée ton QR personnalisé
+            dans l&apos;éditeur.
           </p>
         </div>
         <Link href="/creer" className="btn btn-primary">

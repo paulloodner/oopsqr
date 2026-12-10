@@ -755,34 +755,6 @@ img {
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
 }
 
-.marquee {
-  overflow: hidden;
-  border-block: 1px solid rgba(23, 21, 31, 0.12);
-  background: var(--color-lime);
-  padding-block: 0.65rem;
-}
-
-.marquee__inner {
-  display: inline-block;
-  white-space: nowrap;
-  animation: marquee 30s linear infinite;
-  font-family: var(--font-display);
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  font-size: 0.85rem;
-  color: var(--color-midnight);
-}
-
-@keyframes marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
 /* ---------------------------------------------------------------- cards */
 
 .surprise-card {

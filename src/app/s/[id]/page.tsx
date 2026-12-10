@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Ghost } from "lucide-react";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -24,8 +25,8 @@ export async function generateMetadata({
     return { title: "Surprise", robots: { index: false, follow: false } };
   }
   return {
-    title: "Une surprise t'attend 👀",
-    description: "Scanne, découvre, ris. Créé avec OOPSQR.",
+    title: "Une surprise t'attend",
+    description: "Une surprise créée avec OOPSQR, à ouvrir dans le navigateur.",
     robots: { index: false, follow: false },
     // Le layout déclare un canonical « / » : sans cet annulation, la page de
     // révélation pointerait vers la page d'accueil, ce qui est faux. Elle est
@@ -50,7 +51,7 @@ export default async function RevealPage({
   if (expired) {
     return (
       <main className="flex min-h-screen flex-col items-center justify-center bg-cream px-4 py-16 text-center">
-        <span className="text-6xl">🫥</span>
+        <Ghost size={56} className="text-midnight/30" aria-hidden />
         <h1 className="mt-4 text-4xl md:text-5xl">Cette surprise a disparu.</h1>
         <p className="mt-3 max-w-md text-sm leading-relaxed text-midnight/55">
           Le contenu de cette surprise a été physiquement effacé au bout de

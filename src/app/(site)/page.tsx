@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Dices, Download, ImagePlus, Palette, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, Clock3, Dices, Download, ImagePlus, Palette, ShieldCheck } from "lucide-react";
 import { getCachedSurprises } from "@/lib/surprises";
 import { memeById } from "@/lib/memes";
 import { SurpriseCard } from "@/components/SurpriseCard";
@@ -19,7 +19,7 @@ export const metadata = {
   openGraph: openGraph({
     title: "OOPSQR — Le QR code qui cache une surprise",
     description:
-      "Une blague, un message secret ou une image cachée derrière un QR code. Gratuit, sans compte, en 10 secondes.",
+      "Une blague, un message secret ou une image cachée derrière un QR code. Gratuit et sans compte.",
     url: "/",
   }),
 };
@@ -27,7 +27,7 @@ export const metadata = {
 const FAQ_ITEMS = [
   {
     q: "Faut-il créer un compte ?",
-    a: "Non. Tu écris, tu personalises, tu télécharges. Aucun email ni mot de passe.",
+    a: "Non. Tu écris ton message, tu le personnalises, puis tu télécharges le fichier — aucun email ni mot de passe à donner.",
   },
   {
     q: "Que se passe-t-il après 14 jours ?",
@@ -90,14 +90,9 @@ export default async function HomePage() {
               Une <span className="lime">surprise</span>.
             </h1>
             <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-cream/70 md:text-lg" data-hero="lede">
-              Cache une blague, un faux Wi-Fi ou une photo derrière un QR code.
-              Ton pote scanne, il découvre. Toi, tu savoures.
+              Cache une blague, un faux Wi-Fi ou une photo derrière un QR code :
+              la personne scanne, et le message s&apos;affiche.
             </p>
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-semibold text-cream/55">
-              <span data-hero="badge">✓ Sans inscription</span>
-              <span data-hero="badge">✓ Prêt en 10 secondes</span>
-              <span data-hero="badge">✓ PNG, SVG, PDF</span>
-            </div>
           </div>
 
           <div className="hero-creator mx-auto mt-9 max-w-5xl md:mt-12" data-hero="creator">
@@ -118,20 +113,6 @@ export default async function HomePage() {
         </HeroMotion>
       </section>
 
-      {/* MARQUEE */}
-      <div className="marquee" aria-hidden>
-        <div className="marquee__inner">
-          {Array.from({ length: 2 }).map((_, loop) => (
-            <span key={loop}>
-              &nbsp; Scan · Ris · Partage · Faux Wi-Fi · Messages secrets · Photos
-              surprises · Aucune inscription · 14 jours · Scan · Ris · Partage ·
-              Faux Wi-Fi · Messages secrets · Photos surprises · Aucune
-              inscription · 14 jours &nbsp;
-            </span>
-          ))}
-        </div>
-      </div>
-
       {/* EMPLACEMENT PUBLICITAIRE — HAUT
           La régie ne remplit qu'un conteneur par identifiant : cet emplacement
           utilise son propre conteneur (`..._CONTAINER_2`). Sans conteneur
@@ -145,14 +126,11 @@ export default async function HomePage() {
         <ScrollReveal effect="up">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="font-display text-xs font-extrabold uppercase tracking-[0.18em] text-violet-deep">
-                Simple comme une blague
-              </p>
-              <h2 className="mt-2 text-4xl md:text-5xl">Trois étapes, zéro friction.</h2>
+              <h2 className="text-4xl md:text-5xl">Créer un QR code en trois étapes</h2>
             </div>
             <p className="max-w-xs text-sm text-midnight/50">
-              Pas de tutoriel, pas de compte, pas d&apos;application. Le chemin le
-              plus court entre une idée et un fou rire.
+              Chaque écran montre le résultat avant le téléchargement : aucun
+              tutoriel à lire, rien à installer.
             </p>
           </div>
         </ScrollReveal>
@@ -164,24 +142,20 @@ export default async function HomePage() {
               n: "01",
               title: "Choisis ta surprise",
               text: "Une blague de la bibliothèque, ton propre texte ou une image. Tout est personnalisable.",
-              emoji: "🎲",
             },
             {
               n: "02",
               title: "Personnalise le QR",
               text: "Couleurs, formes, textes, logo central. L'aperçu est en direct et le contraste vérifié.",
-              emoji: "🎨",
             },
             {
               n: "03",
               title: "Télécharge et colle",
-              text: "Export PNG, SVG ou PDF prêt à imprimer. Colle-le, scanne-le, savoure.",
-              emoji: "🖨️",
+              text: "Export PNG, SVG ou PDF. Le fichier est prêt à imprimer ou à partager tel quel.",
             },
           ].map((step) => (
             <article key={step.n} className="feature-card relative overflow-hidden">
               <span className="step-number">{step.n}</span>
-              <span className="absolute right-4 top-4 text-3xl">{step.emoji}</span>
               <h3 className="mt-4 text-xl">{step.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-midnight/55">{step.text}</p>
             </article>
@@ -283,16 +257,17 @@ export default async function HomePage() {
               Sous le capot
             </p>
             <h2 className="mt-2 text-4xl md:text-5xl">
-              Léger à utiliser.
+              La technique est gérée,
               <br />
-              Sérieux à l&apos;intérieur.
+              tu t&apos;occupes du message.
             </h2>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-midnight/55">
-              OOPSQR gère les limites techniques du QR code pour toi : capacité,
-              lisibilité, compression et expiration. Tu ne vois que le fun.
+              OOPSQR s&apos;occupe de la capacité du QR, du contraste et de
+              l&apos;expiration des contenus. De ton côté, il y a un message à
+              écrire et un fichier à télécharger.
             </p>
             <Link href="/creer" className="btn btn-violet mt-6">
-              Essayer maintenant
+              Créer un QR code
             </Link>
           </div>
 
@@ -314,19 +289,19 @@ export default async function HomePage() {
                 text: "Contraste, zone de silence et niveau de correction d'erreur vérifiés avant l'export.",
               },
               {
-                Icon: Sparkles,
-                title: "14 jours, pas plus",
+                Icon: Clock3,
+                title: "Contenus supprimés à 14 jours",
                 text: "Les contenus connectés expirent et sont supprimés automatiquement. Aucun compte, aucune identité demandée.",
               },
               {
                 Icon: Download,
                 title: "Exports propres",
-                text: "PNG haute résolution, SVG vectoriel et PDF prêt à imprimer, avec formats d'affiche.",
+                text: "PNG haute résolution, SVG vectoriel et PDF prêt à imprimer.",
               },
               {
                 Icon: Palette,
                 title: "Sans compte",
-                text: "Aucun email, aucune inscription, aucun mot de passe. Tu crées, tu télécharges, c'est fini.",
+                text: "Tu n'as aucun compte à créer : tu écris ton message et tu télécharges le fichier.",
               },
             ].map(({ Icon, title, text }) => (
               <div key={title} className="feature-card">
@@ -351,10 +326,7 @@ export default async function HomePage() {
       <section id="questions" className="mx-auto max-w-4xl px-4 py-16 md:py-24">
         <ScrollReveal effect="up">
           <div className="text-center">
-            <p className="font-display text-xs font-extrabold uppercase tracking-[0.18em] text-violet-deep">
-              Bon à savoir
-            </p>
-            <h2 className="mt-2 text-3xl md:text-4xl">Les questions qui reviennent.</h2>
+            <h2 className="text-3xl md:text-4xl">Questions fréquentes</h2>
           </div>
         </ScrollReveal>
         <ScrollReveal effect="up" stagger={0.07}>
@@ -379,11 +351,8 @@ export default async function HomePage() {
         <div className="cta-band relative overflow-hidden px-6 py-12 md:px-14 md:py-16">
           <div className="relative z-10 flex flex-wrap items-center justify-between gap-6">
             <div>
-              <p className="font-display text-xs font-extrabold uppercase tracking-[0.18em] text-lime">
-                Prêt à piéger quelqu&apos;un ?
-              </p>
-              <h2 className="mt-2 max-w-xl text-4xl md:text-5xl">
-                La meilleure blague est celle qu&apos;on scanne.
+              <h2 className="max-w-xl text-4xl md:text-5xl">
+                Une blague, un faux Wi-Fi, une photo : choisis ce que tu caches.
               </h2>
             </div>
             <Link href="/creer" className="btn btn-primary px-7 py-4 text-lg">
@@ -391,7 +360,7 @@ export default async function HomePage() {
             </Link>
           </div>
           <p className="mt-6 text-xs text-cream/35">
-            Gratuit · Sans inscription · Publicités discrètes uniquement
+            Sans inscription, financé par la publicité affichée sur le site.
           </p>
         </div>
         </ScrollReveal>

@@ -1,10 +1,10 @@
 import {
+  Eye,
   Flame,
   Gift,
   Laugh,
   Layers,
   MessageCircle,
-  Sparkles,
   Wifi,
   type LucideIcon,
 } from "lucide-react";
@@ -21,7 +21,7 @@ const META: Record<string, CategoryMeta> = {
   "Messages humoristiques": { Icon: MessageCircle, bg: "#E9DDFF", fg: "#5B21B6", tint: "#F4EEFF" },
   "Fausses promesses": { Icon: Gift, bg: "#FFE3EA", fg: "#9F1239", tint: "#FFF1F4" },
   "Messages provocateurs": { Icon: Flame, bg: "#FFE7C7", fg: "#9A3412", tint: "#FFF5EB" },
-  "Surprises & révélations": { Icon: Sparkles, bg: "#D9F0FF", fg: "#075985", tint: "#EDF8FF" },
+  "Surprises & révélations": { Icon: Eye, bg: "#D9F0FF", fg: "#075985", tint: "#EDF8FF" },
   "Mèmes & emojis": { Icon: Laugh, bg: "#F6E7FF", fg: "#7E22CE", tint: "#FAF2FF" },
 };
 

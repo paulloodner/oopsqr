@@ -45,7 +45,7 @@ export const GUIDES: Guide[] = [
     title: "Comment faire un QR code ?",
     titleTag: "Comment faire un QR code gratuit en 4 étapes",
     metaDescription:
-      "Choisis le contenu, personnalise, teste puis télécharge : faire un QR code prend 2 minutes et ne demande ni compte ni logiciel.",
+      "Choisis le contenu, personnalise, teste puis télécharge : faire un QR code ne demande ni compte ni logiciel.",
     answer:
       "Pour faire un QR code, choisis ce qu'il doit contenir (un lien, un texte, un identifiant Wi-Fi ou une image), personnalise son apparence, vérifie le contraste, puis télécharge-le en PNG, SVG ou PDF. Aucun compte ni logiciel n'est nécessaire.",
     sections: [
@@ -123,7 +123,7 @@ export const GUIDES: Guide[] = [
         ],
       },
       {
-        heading: "Si tu veux faire une blague avec",
+        heading: "Une blague plutôt qu'un vrai réseau Wi-Fi",
         paragraphs: [
           "La bibliothèque contient plusieurs vraies blagues de faux Wi-Fi, prêtes à transformer en QR. Le destinataire scanne, rejoint un réseau qui n'existe pas, et découvre le message.",
         ],
