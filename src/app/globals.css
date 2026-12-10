@@ -621,8 +621,12 @@ img {
   border-color: rgba(255, 255, 255, 0.25);
 }
 
-.sequence-fullscreen .text-midnight\/60 {
-  color: rgba(247, 245, 240, 0.7);
+.sequence-fullscreen span[aria-live="polite"] {
+  color: rgba(247, 245, 240, 0.85);
+}
+
+.sequence-fullscreen [role="progressbar"] {
+  background: rgba(255, 255, 255, 0.18);
 }
 
 .qr-svg svg {

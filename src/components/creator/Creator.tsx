@@ -427,14 +427,17 @@ export function Creator({
         );
         if (cancelled) return;
         // Un QR unique n'est retenu que s'il reste LISIBLE : en dessous de
-        // 256 px ou d'une qualité de 0,55, l'image devient une bouillie
-        // floue (176 px mesurés sur une photo 1080 px). On bascule alors sur
-        // la séquence, qui conserve une vraie résolution — le destinataire
-        // la scanne avec la caméra du décodeur, sans copier-coller.
+        // 256 px (ou d'un fort rapetissement par rapport à la source) ou
+        // d'une qualité de 0,55, l'image devient une bouillie floue (176 px
+        // mesurés sur une photo 1080 px). On bascule alors sur la séquence,
+        // qui conserve une vraie résolution — le destinataire la scanne avec
+        // la caméra du décodeur, sans copier-coller. Une petite source
+        // (logo 96 px) reste en QR unique : rien n'a été rapetissé.
+        const sourceCapped = Math.min(Math.max(image.width, image.height, 1), 512);
         const singleReadable =
           single !== null &&
           single.usable &&
-          single.attempt.side >= SINGLE_QR_MIN_SIDE &&
+          single.attempt.side >= Math.min(SINGLE_QR_MIN_SIDE, sourceCapped * 0.85) &&
           single.attempt.quality >= SINGLE_QR_MIN_QUALITY;
         if (singleReadable && single) {
           setSequence(null);
